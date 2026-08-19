@@ -3,13 +3,13 @@
   "name": "markware-io",
   "main": "worker/index.ts",
   "compatibility_date": "2026-08-18",
-  "account_id": "6259fbaea472fcb4afffc8e073a931f8",
+  "account_id": "31024ebb599c5a94673b80d7efcbd315",
   "workers_dev": true,
   "preview_urls": true,
 
   "routes": [
-    { "pattern": "markware.io", "custom_domain": true },
-    { "pattern": "www.markware.io", "custom_domain": true }
+    { "pattern": "markware.io", "zone_name": "markware.io", "custom_domain": true },
+    { "pattern": "www.markware.io", "zone_name": "markware.io", "custom_domain": true }
   ],
 
   "assets": {
@@ -25,13 +25,19 @@
     "head_sampling_rate": 1
   },
 
-  // Email sending is not onboarded yet. The contact Worker falls back to
-  // "please email us directly". When you are ready:
-  //   npx wrangler email sending enable markware.io
-  //   "send_email": [{ "name": "EMAIL" }]
+  // Until the sending domain is fully onboarded, Cloudflare allows mail from
+  // a routing domain to a verified destination. Restrict both sides so this
+  // binding cannot be reused as a general-purpose mail relay.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "spapafot@gmail.com",
+      "allowed_sender_addresses": ["website@markware.io"]
+    }
+  ],
 
   "vars": {
-    "CONTACT_TO": "contact@markware.io",
+    "CONTACT_TO": "spapafot@gmail.com",
     "CONTACT_FROM": "website@markware.io"
   }
 

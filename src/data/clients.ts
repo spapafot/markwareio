@@ -14,12 +14,6 @@ type Client = {
 
 export const clients: readonly Client[] = [
   {
-    name: 'VersionControl.gr',
-    logo: '/logos/versioncontrol-icon.svg',
-    wordmark: 'VersionControl.gr',
-    wordmarkStyle: 'terminal',
-  },
-  {
     name: 'Trilateral Research',
     logo: '/logos/trilateral-research.svg',
     invert: true,

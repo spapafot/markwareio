@@ -305,10 +305,4 @@
     scroll-behavior: auto !important;
   }
 
-  /* Scroll-progress-driven state changes (the header going solid) are not
-     movement — they must keep `auto` duration or they snap to their end state
-     immediately and the header is solid over the hero. */
-  [data-motion='scroll-state'] {
-    animation-duration: auto !important;
-  }
 }

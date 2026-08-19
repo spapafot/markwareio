@@ -188,14 +188,14 @@ import { clients } from '~/data/clients';
 
   @media (min-width: 48rem) {
     .cs__list {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .cs__item:not(:nth-child(3n + 1)) {
       border-left: 0;
     }
 
-    .cs__item:not(:nth-child(5n + 1)) {
+    .cs__item:not(:nth-child(4n + 1)) {
       border-left: 1px solid var(--surface-line);
     }
 
@@ -203,29 +203,29 @@ import { clients } from '~/data/clients';
       border-top: 1px solid var(--surface-line);
     }
 
-    .cs__item:nth-child(-n + 5) {
+    .cs__item:nth-child(-n + 4) {
       border-top: 0;
     }
   }
 
   @media (min-width: 78rem) {
     .cs__list {
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 
     .cs__item {
       border-top: 1px solid var(--surface-line);
     }
 
-    .cs__item:not(:nth-child(5n + 1)) {
+    .cs__item:not(:nth-child(4n + 1)) {
       border-left: 0;
     }
 
-    .cs__item:not(:nth-child(7n + 1)) {
+    .cs__item:not(:nth-child(6n + 1)) {
       border-left: 1px solid var(--surface-line);
     }
 
-    .cs__item:nth-child(-n + 7) {
+    .cs__item:nth-child(-n + 6) {
       border-top: 0;
     }
   }

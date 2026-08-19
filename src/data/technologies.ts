@@ -35,6 +35,6 @@ export const techGroups: readonly TechGroup[] = [
   },
   {
     label: 'AI',
-    items: ['OpenAI', 'LLM APIs', 'Vector search', 'RAG', 'AI agents'],
+    items: ['OpenAI', 'RAG', 'DeepSeek', 'AWS Bedrock', 'PGVector', 'LangChain'],
   },
 ];

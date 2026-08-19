@@ -40,7 +40,7 @@ The homepage contains the complete studio presentation:
 /
   Hero — “We build digital products that work.”
   #services — six full-depth service areas
-  #work — “Trusted by” strip with thirteen client and product logos
+  #work — “Trusted by” strip with twelve client and product logos
   From idea to production
   The tools we reach for
   Why Markware
@@ -106,9 +106,9 @@ section.
 
 ### Trusted by
 
-`src/data/clients.ts` drives the dark logo strip. It currently contains thirteen
-marks, including VersionControl.gr, Trilateral Research, Plug & Play, Funded and
-the nine clients carried over from the previous Markware site. Assets live in
+`src/data/clients.ts` drives the dark logo strip. It currently contains twelve
+marks, including Trilateral Research, Plug & Play, Funded and the nine clients
+carried over from the previous Markware site. Assets live in
 `public/logos/` and are normalized by `ClientStrip.astro` across three, five and
 seven-column layouts.
 

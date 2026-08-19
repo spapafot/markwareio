@@ -44,7 +44,7 @@ export function organizationSchema(): Thing {
       width: 512,
       height: 512,
     },
-    sameAs: [site.social.twitter, site.social.facebook],
+    sameAs: [site.social.linkedin],
     email: site.email,
     contactPoint: [
       {

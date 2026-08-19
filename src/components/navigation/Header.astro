@@ -3,7 +3,7 @@ import Logo from '~/components/ui/Logo.astro';
 import Button from '~/components/ui/Button.astro';
 ---
 
-<header class="mw-header" data-motion="scroll-state" data-surface="paper">
+<header class="mw-header" data-surface="paper">
   <div class="mw-container mw-header__inner">
     <a href="/" class="mw-header__brand" aria-label="Markware — home">
       <Logo label={null} />
@@ -20,34 +20,10 @@ import Button from '~/components/ui/Button.astro';
     position: sticky;
     top: 0;
     z-index: 60;
-    background-color: transparent;
+    isolation: isolate;
+    background-color: var(--color-paper);
     color: var(--surface-fg);
-    border-bottom: 1px solid transparent;
-  }
-
-  /* Scroll-progress driven: transparent over the hero, solid once you move. */
-  @supports (animation-timeline: scroll()) {
-    .mw-header {
-      animation: mw-header-solid linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 96px;
-    }
-  }
-
-  /* Browsers without scroll-driven animations get a permanently solid bar. */
-  @supports not (animation-timeline: scroll()) {
-    .mw-header {
-      background-color: var(--color-paper);
-      border-bottom-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
-    }
-  }
-
-  @keyframes mw-header-solid {
-    to {
-      background-color: color-mix(in oklab, var(--color-paper) 92%, transparent);
-      border-bottom-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
-      backdrop-filter: saturate(1.4) blur(10px);
-    }
+    border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
   }
 
   .mw-header__inner {

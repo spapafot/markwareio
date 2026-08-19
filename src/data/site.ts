@@ -2,7 +2,7 @@
  * Single source of truth for site-wide identity, contact details and navigation.
  *
  * The current markware.gr site publishes no email address, phone number or
- * postal address, only two social profiles. The addresses below were supplied
+ * postal address. The addresses and LinkedIn profile below were supplied
  * directly.
  */
 
@@ -17,12 +17,10 @@ export const site = {
   description:
     'Markware is a digital product and technology studio. We build websites, custom software, cloud applications, AI systems and automation, from the first conversation through to production and support.',
 
-  /** Verified from markware.gr/v2 */
+  /** Official company profile. */
   social: {
-    twitter: 'https://twitter.com/markwaregr',
-    facebook: 'https://www.facebook.com/markwaregr/',
+    linkedin: 'https://www.linkedin.com/company/markware/',
   },
-  twitterHandle: '@markwaregr',
 
   /** General address: footer, CTA band, Organization schema. */
   email: 'info@markware.io',
