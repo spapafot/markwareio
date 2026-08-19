@@ -1,5 +1,4 @@
 ---
-import Button from '~/components/ui/Button.astro';
 import { serviceAreas } from '~/data/services';
 
 /**
@@ -48,11 +47,6 @@ const pulses = [
         Websites, cloud applications, AI systems and automation, designed around how your business
         actually works and built to run in production.
       </p>
-
-      <div class="mw-hero__actions">
-        <Button href="/contact" size="lg" arrow>Get a quote</Button>
-        <Button href="/#work" size="lg" variant="outline">See our work</Button>
-      </div>
     </div>
   </div>
 
@@ -212,20 +206,12 @@ const pulses = [
   }
 
   .mw-hero__body {
-    display: grid;
-    gap: clamp(1.75rem, 1rem + 2.4vw, 2.75rem);
     margin-block-start: clamp(1.75rem, 1rem + 2.6vw, 3rem);
   }
 
   .mw-hero__lead {
     color: var(--color-muted);
     max-width: 46ch;
-  }
-
-  .mw-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
   }
 
   /* --- Capability strip -------------------------------------------------- */
@@ -277,12 +263,6 @@ const pulses = [
   }
 
   @media (min-width: 64rem) {
-    .mw-hero__body {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 3rem;
-    }
-
     .mw-hero__title {
       max-width: 18ch;
     }

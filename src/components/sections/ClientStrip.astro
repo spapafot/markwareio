@@ -1,5 +1,6 @@
 ---
-import { clients } from '~/data/clients';
+import Button from '~/components/ui/Button.astro';
+// import { clients } from '~/data/clients';
 ---
 
 <section id="work" class="cs" data-surface="ink" aria-labelledby="trusted-by-title">
@@ -13,6 +14,14 @@ import { clients } from '~/data/clients';
       </p>
     </header>
 
+    <div class="cs__contact">
+      <Button href="/contact" variant="outline" size="lg" arrow>
+        Contact us to see samples of our work
+      </Button>
+    </div>
+
+    {/* Client logos are intentionally hidden for now, but kept here so they can
+        be restored without rebuilding the section.
     <ul class="cs__list" aria-label="Clients">
       {
         clients.map((client) => (
@@ -51,6 +60,7 @@ import { clients } from '~/data/clients';
         ))
       }
     </ul>
+    */}
   </div>
 </section>
 
@@ -86,6 +96,10 @@ import { clients } from '~/data/clients';
   .cs__note {
     max-width: 58ch;
     color: var(--surface-muted);
+  }
+
+  .cs__contact {
+    padding-block-start: clamp(0.25rem, 0.1rem + 0.6vw, 0.75rem);
   }
 
   .cs__list {
