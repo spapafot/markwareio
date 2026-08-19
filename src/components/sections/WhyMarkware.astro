@@ -1,0 +1,92 @@
+---
+import Section from '~/components/layout/Section.astro';
+import { differentiators } from '~/data/services';
+
+/**
+ * Laid out as a divided quadrant rather than another numbered row list —
+ * Capabilities already uses that pattern on this page, and repeating it makes
+ * the homepage read as one long stack of the same component.
+ */
+---
+
+<Section id="why" surface="ink" labelledby="why-title" class="wm">
+  <header class="wm__head">
+    <p class="mw-label wm__eyebrow">Why Markware</p>
+    <h2 id="why-title" class="wm__title">What working with us actually means.</h2>
+  </header>
+
+  <div class="wm__quad">
+    {
+      differentiators.map((item) => (
+        <section class="wm__cell">
+          <h3 class="wm__cell-title">{item.title}</h3>
+          <p class="wm__cell-body">{item.body}</p>
+        </section>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  .wm__head {
+    display: grid;
+    gap: 1.1rem;
+    margin-block-end: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  }
+
+  .wm__eyebrow {
+    color: var(--surface-muted);
+  }
+
+  .wm__title {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+    max-width: 17ch;
+  }
+
+  /* The dividing rules come from the grid itself, so no cell is a card. */
+  .wm__quad {
+    display: grid;
+    gap: 1px;
+    background: var(--surface-line);
+    border-block: 1px solid var(--surface-line);
+  }
+
+  .wm__cell {
+    display: grid;
+    align-content: start;
+    gap: 0.85rem;
+    padding-block: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+    background: var(--surface);
+  }
+
+  .wm__cell-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.15rem);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    max-width: 16ch;
+  }
+
+  .wm__cell-body {
+    color: var(--surface-muted);
+    max-width: 44ch;
+  }
+
+  @media (min-width: 52rem) {
+    .wm__quad {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Gutters inside the quadrant, so text never touches a dividing rule. */
+    .wm__cell {
+      padding-inline-end: clamp(1.5rem, 3vw, 3.5rem);
+    }
+
+    .wm__cell:nth-child(2n) {
+      padding-inline: clamp(1.5rem, 3vw, 3.5rem) 0;
+    }
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+import Section from '~/components/layout/Section.astro';
+import { lifecycle } from '~/data/services';
+
+interface Props {
+  /** Set per page so this never lands on the same surface as the section above. */
+  surface?: 'paper' | 'warm';
+}
+
+const { surface = 'paper' } = Astro.props;
+---
+
+<Section id="process" surface={surface} labelledby="process-title" class="pr">
+  <header class="pr__head">
+    <p class="mw-label pr__eyebrow">How we work</p>
+    <h2 id="process-title" class="pr__title">From idea to production.</h2>
+    <p class="pr__lead">
+      We can take the whole path or join at the point where you need us. Most projects start
+      somewhere in the middle.
+    </p>
+  </header>
+
+  <ol class="pr__track">
+    {
+      lifecycle.map((phase, index) => (
+        <li class="pr__step" style={`--i:${index}`}>
+          <span class="pr__node" aria-hidden="true" />
+          <h3 class="pr__step-name">{phase.step}</h3>
+          <p class="pr__step-body">{phase.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</Section>
+
+<style>
+  .pr__head {
+    display: grid;
+    gap: 1.1rem;
+    margin-block-end: clamp(3rem, 2rem + 4vw, 5.5rem);
+    max-width: 44rem;
+  }
+
+  .pr__eyebrow {
+    color: var(--surface-muted);
+  }
+
+  .pr__title {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+  }
+
+  .pr__lead {
+    color: var(--surface-muted);
+    font-size: var(--text-lead);
+    max-width: 46ch;
+  }
+
+  /* --- The track ---------------------------------------------------------
+     Reads as a technical diagram: one continuous hairline with square nodes
+     sitting on it, not five cards in a row. */
+
+  .pr__track {
+    position: relative;
+    display: grid;
+    gap: 2.25rem;
+    padding-inline-start: 1.75rem;
+  }
+
+  /* Vertical rail on small screens. */
+  .pr__track::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    width: 1px;
+    background: var(--surface-line);
+  }
+
+  .pr__step {
+    position: relative;
+    display: grid;
+    /* Without this the steps stretch to the tallest column and the rows share
+       out the slack, so bodies of different lengths stop sharing a baseline. */
+    align-content: start;
+    gap: 0.4rem;
+  }
+
+  .pr__node {
+    position: absolute;
+    left: -1.75rem;
+    top: 0.42rem;
+    width: 9px;
+    height: 9px;
+    background: var(--surface);
+    border: 1.5px solid var(--surface-fg);
+  }
+
+  /* First and last node carry the accent so the direction of travel reads. */
+  .pr__step:first-child .pr__node,
+  .pr__step:last-child .pr__node {
+    background: var(--color-amber);
+    border-color: var(--color-amber);
+  }
+
+  .pr__step-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.65rem);
+    letter-spacing: -0.02em;
+  }
+
+  .pr__step-body {
+    color: var(--surface-muted);
+    font-size: var(--text-small);
+    max-width: 34ch;
+  }
+
+  @media (min-width: 62rem) {
+    .pr__track {
+      --pr-gap: 2rem;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--pr-gap);
+      padding-inline-start: 0;
+      padding-block-start: 2.25rem;
+    }
+
+    /* The single vertical rail is replaced by one connector per step, drawn
+       from each node to the next. Tying it to the grid gap keeps the line
+       meeting the nodes exactly, at any column width. */
+    .pr__track::before {
+      display: none;
+    }
+
+    .pr__step {
+      padding-block-start: 1.75rem;
+    }
+
+    .pr__step::before {
+      content: '';
+      position: absolute;
+      top: calc(-2.25rem + 4px);
+      left: 9px;
+      width: calc(100% + var(--pr-gap) - 9px);
+      height: 1px;
+      background: var(--surface-line);
+    }
+
+    .pr__step:last-child::before {
+      display: none;
+    }
+
+    .pr__node {
+      left: 0;
+      top: -2.25rem;
+    }
+
+    .pr__step-body {
+      max-width: 26ch;
+    }
+  }
+</style>

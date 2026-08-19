@@ -1,0 +1,81 @@
+---
+import { Font } from 'astro:assets';
+import '~/styles/global.css';
+import { site } from '~/data/site';
+import { canonical, ogImagePath, absolute, jsonLdGraph, organizationSchema, websiteSchema } from '~/lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Extra schema.org nodes merged into the site-wide @graph. */
+  schema?: readonly Record<string, unknown>[];
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  /** Override the generated OG image path. */
+  ogImage?: string | undefined;
+}
+
+const { title, description, schema = [], ogType = 'website', noindex = false, ogImage } = Astro.props;
+
+const canonicalUrl = canonical(Astro.url.pathname, Astro.site ?? site.url);
+const socialImage = absolute(ogImage ?? ogImagePath(Astro.url.pathname), Astro.site ?? site.url);
+
+// The homepage title stands alone; every other page is suffixed.
+const isHome = new URL(canonicalUrl).pathname === '/';
+const fullTitle = isHome ? title : `${title} — ${site.name}`;
+
+const jsonLd = jsonLdGraph([organizationSchema(), websiteSchema(), ...schema]);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={socialImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${title} — ${site.name}`} />
+<meta property="og:locale" content="en" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={socialImage} />
+<meta name="twitter:site" content={site.twitterHandle} />
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)" />
+<meta name="color-scheme" content="light" />
+
+{/*
+  Self-hosted and subset; no third-party font requests.
+
+  Only the latin subset is preloaded. `preload` bypasses `unicode-range`, so an
+  unfiltered preload would force every page to download Inter's Greek file
+  (18.6 KB) even when it contains no Greek. Filtered, the Greek subsets still
+  load on the pages that need them — the Funded and GeoMix panels — just at
+  normal priority instead of blocking.
+
+  The mono face is never preloaded: it is only used for small labels, well
+  below the fold.
+*/}
+<Font cssVariable="--mw-font-display" preload={[{ subset: 'latin' }]} />
+<Font cssVariable="--mw-font-sans" preload={[{ subset: 'latin' }]} />
+<Font cssVariable="--mw-font-mono" />
+
+<script type="application/ld+json" is:inline set:html={jsonLd} />

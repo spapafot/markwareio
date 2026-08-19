@@ -1,0 +1,83 @@
+---
+import Arrow from './Arrow.astro';
+
+interface Props {
+  href?: string | undefined;
+  variant?: 'primary' | 'outline' | 'quiet';
+  size?: 'md' | 'lg';
+  type?: 'button' | 'submit';
+  arrow?: boolean;
+  class?: string | undefined;
+  'aria-label'?: string | undefined;
+  disabled?: boolean;
+  id?: string | undefined;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  arrow = false,
+  class: className,
+  disabled,
+  id,
+  ...rest
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+
+const base =
+  'mw-btn group relative inline-flex items-center justify-center gap-2.5 font-medium ' +
+  'whitespace-nowrap transition-[background-color,color,border-color,transform] ' +
+  'duration-200 ease-out select-none';
+
+const sizes: Record<string, string> = {
+  md: 'h-11 px-5 text-[0.9375rem]',
+  lg: 'h-13 px-6 text-[1rem]',
+};
+
+// Filled and outlined variants both carry a border meeting WCAG 1.4.11 (3:1
+// against the surface behind them) so the control's extent stays discernible.
+// Amber on white is only 1.63:1 on its own.
+const variants: Record<string, string> = {
+  primary:
+    'bg-surface-accent text-surface-accent-fg border border-surface-accent-fg hover:brightness-[1.06] active:translate-y-px',
+  outline:
+    'border border-surface-control text-surface-fg hover:bg-surface-fg hover:text-surface hover:border-surface-fg active:translate-y-px',
+  quiet: 'text-surface-fg hover:text-surface-fg -mx-1 px-1',
+};
+---
+
+<Tag
+  id={id}
+  href={href}
+  type={href ? undefined : type}
+  disabled={href ? undefined : disabled}
+  class:list={[base, sizes[size], variants[variant], className]}
+  {...rest}
+>
+  <span><slot /></span>
+  {arrow && <Arrow class="mw-btn__arrow" />}
+</Tag>
+
+<style>
+  .mw-btn {
+    border-radius: var(--radius-panel);
+  }
+
+  /* `quiet` reads as a text link, so it gets a rule rather than a fill. */
+  .mw-btn:where(.mw-btn) {
+    text-decoration: none;
+  }
+
+  /* The arrow is rendered by <Arrow>, a different component, so it does not
+     carry this component's scope. Reaching it needs :global(). */
+  :global(.mw-btn__arrow) {
+    transition: transform 0.28s var(--ease-out-expo);
+  }
+
+  .mw-btn:hover :global(.mw-btn__arrow) {
+    transform: translateX(0.22em);
+  }
+</style>

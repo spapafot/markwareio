@@ -1,0 +1,64 @@
+---
+import BaseHead from '~/components/layout/BaseHead.astro';
+import Header from '~/components/navigation/Header.astro';
+import Footer from '~/components/layout/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  schema?: readonly Record<string, unknown>[];
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  ogImage?: string | undefined;
+  class?: string | undefined;
+}
+
+const { title, description, schema, ogType, noindex, ogImage, class: className } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      schema={schema}
+      ogType={ogType}
+      noindex={noindex}
+      ogImage={ogImage}
+    />
+  </head>
+  <body>
+    <a class="mw-skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" class={className} tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <style is:global>
+      .mw-skip {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 100;
+        padding: 0.7rem 1.1rem;
+        border-radius: var(--radius-panel);
+        background: var(--color-ink);
+        color: var(--color-paper);
+        font-size: 0.9375rem;
+        text-decoration: none;
+        transform: translateY(calc(-100% - 1.5rem));
+        transition: transform 0.2s var(--ease-out-quart);
+      }
+
+      .mw-skip:focus-visible {
+        transform: none;
+      }
+
+      main:focus {
+        outline: none;
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+---
+import Section from '~/components/layout/Section.astro';
+import { techGroups } from '~/data/technologies';
+---
+
+<Section id="technology" surface="warm" labelledby="tech-title" class="te">
+  <div class="te__grid">
+    <header class="te__head">
+      <p class="mw-label te__eyebrow">Technology</p>
+      <h2 id="tech-title" class="te__title">The tools we reach for.</h2>
+      <p class="te__lead">
+        Chosen per project. A brochure site does not need a database, and a data platform does not
+        need a page builder.
+      </p>
+    </header>
+
+    <div class="te__groups">
+      {
+        techGroups.map((group) => (
+          <section class="te__group">
+            <h3 class="mw-label te__group-label">{group.label}</h3>
+            <ul>
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Section>
+
+<style>
+  .te__grid {
+    display: grid;
+    gap: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  }
+
+  .te__head {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+  }
+
+  .te__eyebrow {
+    color: var(--surface-muted);
+  }
+
+  .te__title {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+  }
+
+  .te__lead {
+    color: var(--surface-muted);
+    max-width: 38ch;
+  }
+
+  .te__groups {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .te__group {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1rem 1.5rem;
+    align-items: baseline;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--surface-line);
+  }
+
+  .te__group-label {
+    color: var(--surface-muted);
+  }
+
+  .te__group ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.35rem;
+  }
+
+  .te__group li {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--surface-fg);
+  }
+
+  @media (min-width: 64rem) {
+    .te__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: start;
+    }
+
+    .te__group {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      padding-block: 1.35rem;
+    }
+  }
+</style>

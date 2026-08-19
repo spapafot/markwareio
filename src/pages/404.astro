@@ -1,0 +1,66 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/layout/PageHeader.astro';
+import Section from '~/components/layout/Section.astro';
+import Button from '~/components/ui/Button.astro';
+import { primaryNav } from '~/data/site';
+
+// Contact is not in the header nav (the amber button covers it), but someone
+// who has landed here still needs the way to it.
+const destinations = [...primaryNav, { label: 'Get a quote', href: '/contact' }];
+---
+
+<BaseLayout title="Page not found" description="That page does not exist." noindex>
+  <PageHeader
+    eyebrow="404"
+    title="That page does not exist."
+    lead="It may have moved, or the link may be wrong. These do exist:"
+  />
+
+  <Section surface="paper">
+    <div class="nf">
+      <ul class="nf__list">
+        {
+          destinations.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <Button href="/" arrow>Back to the homepage</Button>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: grid;
+    gap: 2.5rem;
+    justify-items: start;
+  }
+
+  .nf__list {
+    display: grid;
+    border-top: 1px solid var(--surface-line);
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .nf__list a {
+    display: block;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--surface-line);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    transition: padding-inline-start 0.35s var(--ease-out-expo);
+  }
+
+  .nf__list a:hover,
+  .nf__list a:focus-visible {
+    padding-inline-start: 0.75rem;
+  }
+</style>

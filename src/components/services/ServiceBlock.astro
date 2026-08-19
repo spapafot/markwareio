@@ -1,0 +1,232 @@
+---
+import type { ServiceArea } from '~/data/services';
+
+/**
+ * Each block ends on its technology list. It used to carry a "Get a quote"
+ * button and a "we have shipped this" link per area, which repeated the header
+ * CTA six times over and pointed at projects the work slider already shows
+ * further down the same page.
+ */
+interface Props {
+  area: ServiceArea;
+  /** Position in the list; the displayed number is derived from it. */
+  index: number;
+  surface?: 'paper' | 'warm';
+}
+
+const { area, index, surface = 'paper' } = Astro.props;
+
+const number = String(index + 1).padStart(2, '0');
+---
+
+<section
+  class="sb"
+  id={area.id}
+  data-surface={surface}
+  aria-labelledby={`${area.id}-title`}
+  style={`--accent:var(--color-cap-${area.accent})`}
+>
+  <div class="mw-container sb__inner">
+    <header class="sb__head">
+      <span class="mw-label sb__num" aria-hidden="true">{number}</span>
+      <h2 id={`${area.id}-title`} class="sb__title">{area.title}</h2>
+      <p class="sb__problem">{area.problem}</p>
+      {
+        area.note && (
+          <p class="sb__note">
+            <span class="sb__note-mark" aria-hidden="true" />
+            {area.note}
+          </p>
+        )
+      }
+    </header>
+
+    <div class="sb__lists">
+      <div class="sb__list">
+        <h3 class="mw-label sb__list-label">What we build</h3>
+        <ul class="sb__build">
+          {area.build.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <div class="sb__list">
+        <h3 class="mw-label sb__list-label">Typical examples</h3>
+        <ul class="sb__examples">
+          {area.examples.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="sb__tech">
+      <h3 class="mw-label sb__list-label">Technologies</h3>
+      <ul>
+        {area.technologies.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .sb {
+    background: var(--surface);
+    color: var(--surface-fg);
+    padding-block: clamp(3.5rem, 2rem + 6vw, 7rem);
+    scroll-margin-top: 5rem;
+  }
+
+  .sb__inner {
+    display: grid;
+    gap: clamp(2rem, 1.25rem + 3vw, 3.25rem);
+  }
+
+  .sb__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'num   title'
+      'prob  prob'
+      'note  note';
+    gap: 1.25rem 1.25rem;
+    align-items: baseline;
+  }
+
+  /* A stated credential, not a marketing claim, so it gets a plain line
+     rather than a badge. */
+  .sb__note {
+    grid-area: note;
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    max-width: 62ch;
+    font-size: var(--text-small);
+    color: var(--surface-fg);
+  }
+
+  .sb__note-mark {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    translate: 0 -0.15em;
+    background: var(--accent);
+  }
+
+  .sb__num {
+    grid-area: num;
+    color: var(--surface-muted);
+    padding-block-start: 0.5em;
+  }
+
+  .sb__title {
+    grid-area: title;
+    position: relative;
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+  }
+
+  /* Accent rule tying the section to its capability colour. */
+  .sb__title::after {
+    content: '';
+    display: block;
+    width: 3.5rem;
+    height: 5px;
+    margin-block-start: 1.1rem;
+    background: var(--accent);
+  }
+
+  .sb__problem {
+    grid-area: prob;
+    font-size: var(--text-lead);
+    color: var(--surface-muted);
+    max-width: 60ch;
+  }
+
+  .sb__lists {
+    display: grid;
+    gap: clamp(2rem, 1rem + 3vw, 3.5rem);
+    padding-block-start: clamp(0.5rem, 1vw, 1.5rem);
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .sb__list-label {
+    color: var(--surface-muted);
+    margin-block-end: 1.1rem;
+  }
+
+  .sb__build {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .sb__build li {
+    position: relative;
+    padding-inline-start: 1.1rem;
+    font-size: var(--text-small);
+  }
+
+  .sb__build li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+  }
+
+  .sb__examples {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .sb__examples li {
+    padding-block-end: 0.9rem;
+    border-bottom: 1px solid var(--surface-line);
+    color: var(--surface-muted);
+    font-size: var(--text-small);
+  }
+
+  .sb__examples li:last-child {
+    border-bottom: 0;
+    padding-block-end: 0;
+  }
+
+  .sb__tech ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.35rem;
+  }
+
+  .sb__tech li {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--surface-muted);
+  }
+
+  @media (min-width: 56rem) {
+    .sb__head {
+      grid-template-columns: 4rem minmax(0, 1fr);
+      grid-template-areas:
+        'num  title'
+        '.    prob'
+        '.    note';
+      gap: 1.5rem 2rem;
+    }
+
+    .sb__lists {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 76rem) {
+    .sb__lists {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2rem 3.5rem;
+    }
+
+    .sb__lists::before {
+      content: '';
+    }
+  }
+</style>

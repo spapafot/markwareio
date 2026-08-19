@@ -1,0 +1,146 @@
+---
+/**
+ * Shared chrome for the coded product panels.
+ *
+ * Everything inside scales with the container width (cqw units), so a panel
+ * behaves like a screenshot: same composition at every size, never reflowing.
+ * The panel is exposed to assistive technology as a single labelled image,
+ * exactly as a real screenshot would be.
+ */
+interface Props {
+  /** Address shown in the chrome. */
+  domain: string;
+  /** Accessible description of what the panel depicts. */
+  label: string;
+  /** Panels render their own colour scheme rather than inheriting the section. */
+  scheme?: 'light' | 'dark';
+  ratio?: string;
+  class?: string | undefined;
+}
+
+const { domain, label, scheme = 'light', ratio = '16 / 11', class: className } = Astro.props;
+---
+
+<div
+  class:list={['mw-surface', className]}
+  data-scheme={scheme}
+  style={`--ratio:${ratio}`}
+  role="img"
+  aria-label={label}
+>
+  <div class="mw-surface__inner" aria-hidden="true">
+    <div class="mw-surface__bar">
+      <span class="mw-surface__dots"><i></i><i></i><i></i></span>
+      <span class="mw-surface__domain">{domain}</span>
+    </div>
+    <div class="mw-surface__body">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .mw-surface {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: var(--ratio);
+    border-radius: var(--radius-panel);
+    overflow: hidden;
+    border: 1px solid var(--sf-line);
+    background: var(--sf-bg);
+    color: var(--sf-fg);
+    font-family: var(--font-sans);
+    box-shadow: 0 1px 0 color-mix(in oklab, #fff 6%, transparent) inset;
+  }
+
+  .mw-surface[data-scheme='light'] {
+    --sf-bg: #ffffff;
+    --sf-fg: #16161a;
+    --sf-muted: #6b6b76;
+    --sf-line: #e4e4e8;
+    --sf-raised: #f7f7f9;
+    --sf-bar: #f2f2f5;
+  }
+
+  .mw-surface[data-scheme='dark'] {
+    --sf-bg: #101015;
+    --sf-fg: #e9e9ee;
+    --sf-muted: #8a8a96;
+    --sf-line: #2a2a33;
+    --sf-raised: #17171d;
+    --sf-bar: #17171d;
+  }
+
+  .mw-surface__inner {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .mw-surface__bar {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqw;
+    padding: 0 3cqw;
+    height: 5.6cqw;
+    background: var(--sf-bar);
+    border-bottom: 1px solid var(--sf-line);
+  }
+
+  .mw-surface__dots {
+    display: flex;
+    gap: 1.1cqw;
+  }
+
+  .mw-surface__dots i {
+    width: 1.3cqw;
+    height: 1.3cqw;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--sf-muted) 45%, transparent);
+  }
+
+  .mw-surface__domain {
+    font-family: var(--font-mono);
+    font-size: 1.75cqw;
+    color: var(--sf-muted);
+    letter-spacing: 0.01em;
+  }
+
+  .mw-surface__body {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* --- Shared building blocks used by the individual panels --------------- */
+
+  .sf-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 1.55cqw;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sf-muted);
+  }
+
+  .sf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9cqw;
+    padding: 0.85cqw 1.7cqw;
+    border: 1px solid var(--sf-line);
+    border-radius: 999px;
+    font-size: 1.75cqw;
+    line-height: 1;
+    background: var(--sf-bg);
+  }
+
+  .sf-pill {
+    padding: 0.55cqw 1.3cqw;
+    border-radius: 0.7cqw;
+    font-family: var(--font-mono);
+    font-size: 1.5cqw;
+    line-height: 1;
+    background: color-mix(in oklab, var(--sf-accent, #ffc107) 22%, transparent);
+    color: var(--sf-fg);
+  }
+</style>

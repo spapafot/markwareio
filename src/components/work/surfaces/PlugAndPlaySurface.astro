@@ -1,0 +1,219 @@
+---
+import SurfaceFrame from './SurfaceFrame.astro';
+
+const files = [
+  { name: 'Shipping & Delivery.pdf', chunks: 42, active: true },
+  { name: 'Billing FAQ.docx', chunks: 28, active: true },
+  { name: 'Return policy.txt', chunks: 11, active: true },
+  { name: 'Price list 2023.xlsx', chunks: 63, active: false },
+];
+---
+
+<SurfaceFrame
+  domain="assistant.yoursite.com"
+  scheme="light"
+  label="Plug & Play: a knowledge base listing four uploaded documents with their chunk counts beside a chat panel, where a customer question is answered and the answer cites the document it came from."
+>
+  <div class="pp">
+    <aside class="pp__kb">
+      <p class="sf-eyebrow">Knowledge base</p>
+      <ul>
+        {
+          files.map((file) => (
+            <li class:list={[!file.active && 'is-off']}>
+              <span class="pp__file">{file.name}</span>
+              <span class="pp__chunks">{file.chunks}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="pp__note">4 sources · 3 active</p>
+    </aside>
+
+    <div class="pp__chat">
+      <div class="pp__msg pp__msg--user">Do you ship to Canada, and how long does it take?</div>
+      <div class="pp__msg pp__msg--bot">
+        Yes, we ship to Canada. Standard delivery is 5-7 business days, and express is 2-3.
+      </div>
+      <p class="pp__cite">
+        <span class="pp__citedot"></span>Answered from Shipping &amp; Delivery.pdf
+      </p>
+
+      {/* Handoff, as it appears on the live widget once a person picks up. */}
+      <p class="pp__live"><span class="pp__livedot"></span>Live · Sam joined the chat</p>
+      <p class="pp__who">Sam · Acme</p>
+      <div class="pp__msg pp__msg--agent">Hi, I'm Sam, happy to take it from here.</div>
+
+      <div class="pp__input">
+        <span>Ask a question…</span>
+        <span class="pp__send">Send</span>
+      </div>
+    </div>
+  </div>
+</SurfaceFrame>
+
+<style is:global>
+  .pp {
+    /* The product's own accent, taken from its embed snippet. */
+    --pp-blue: #0a72b4;
+    --sf-accent: var(--pp-blue);
+    height: 100%;
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+  }
+
+  .pp__kb {
+    padding: 3cqw;
+    border-right: 1px solid var(--sf-line);
+    background: var(--sf-raised);
+    display: grid;
+    align-content: start;
+    gap: 2.2cqw;
+  }
+
+  .pp__kb ul {
+    display: grid;
+    gap: 1.6cqw;
+  }
+
+  .pp__kb li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2cqw;
+    font-size: 1.75cqw;
+    padding-bottom: 1.4cqw;
+    border-bottom: 1px solid var(--sf-line);
+  }
+
+  /* Dimming the whole row with opacity dropped it to 1.76:1, and it signalled
+     "switched off" with nothing but colour. A rule through the filename says
+     the same thing without either problem. */
+  .pp__kb li.is-off .pp__file {
+    color: var(--sf-muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  .pp__file {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pp__chunks {
+    font-family: var(--font-mono);
+    font-size: 1.55cqw;
+    color: var(--sf-muted);
+    flex: none;
+  }
+
+  .pp__note {
+    font-family: var(--font-mono);
+    font-size: 1.5cqw;
+    color: var(--sf-muted);
+  }
+
+  .pp__chat {
+    padding: 3cqw;
+    display: grid;
+    align-content: start;
+    gap: 1.8cqw;
+  }
+
+  .pp__msg {
+    max-width: 88%;
+    padding: 1.8cqw 2.2cqw;
+    border-radius: 2cqw;
+    font-size: 1.85cqw;
+    line-height: 1.5;
+  }
+
+  /* Blue pill from the visitor, plain bordered card from the assistant —
+     the arrangement used on the live widget. */
+  .pp__msg--user {
+    justify-self: end;
+    background: var(--pp-blue);
+    color: #fff;
+    border-radius: 999px;
+  }
+
+  .pp__msg--bot {
+    justify-self: start;
+    background: #fff;
+    border: 1px solid var(--sf-line);
+    border-radius: 1.4cqw;
+  }
+
+  .pp__cite {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    font-family: var(--font-mono);
+    font-size: 1.5cqw;
+    color: var(--sf-muted);
+  }
+
+  .pp__citedot {
+    width: 1.2cqw;
+    height: 1.2cqw;
+    border-radius: 50%;
+    background: #7bd88f;
+    flex: none;
+  }
+
+  .pp__live {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    margin-top: 0.6cqw;
+    padding: 1.1cqw 1.6cqw;
+    border: 1px solid #b9e6c9;
+    border-radius: 1cqw;
+    background: #eefaf2;
+    font-size: 1.6cqw;
+    color: #1d6b3f;
+  }
+
+  .pp__livedot {
+    width: 1.2cqw;
+    height: 1.2cqw;
+    border-radius: 50%;
+    background: #22a95a;
+    flex: none;
+  }
+
+  .pp__who {
+    font-size: 1.4cqw;
+    color: var(--sf-muted);
+  }
+
+  .pp__msg--agent {
+    justify-self: start;
+    background: #fff;
+    border: 1px solid var(--sf-line);
+    border-radius: 1.4cqw;
+  }
+
+  .pp__input {
+    margin-top: 0.8cqw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5cqw;
+    padding: 1.7cqw 1.7cqw 1.7cqw 2.2cqw;
+    border: 1px solid var(--sf-line);
+    border-radius: 1.4cqw;
+    font-size: 1.8cqw;
+    color: var(--sf-muted);
+  }
+
+  .pp__send {
+    padding: 0.9cqw 1.8cqw;
+    border-radius: 999px;
+    background: var(--pp-blue);
+    color: #fff;
+    font-size: 1.6cqw;
+    line-height: 1;
+  }
+</style>

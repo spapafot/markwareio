@@ -1,0 +1,52 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Hero from '~/components/sections/Hero.astro';
+import ServiceBlock from '~/components/services/ServiceBlock.astro';
+import ClientStrip from '~/components/sections/ClientStrip.astro';
+import Process from '~/components/sections/Process.astro';
+import Technology from '~/components/sections/Technology.astro';
+import WhyMarkware from '~/components/sections/WhyMarkware.astro';
+import CtaBand from '~/components/sections/CtaBand.astro';
+import { site } from '~/data/site';
+import { serviceAreas } from '~/data/services';
+import { serviceSchema } from '~/lib/seo';
+
+/**
+ * The single landing page. The services page used to repeat this one: same
+ * seven areas, a second hero, a second process section. They are merged here,
+ * with the full-depth service blocks rather than the shallow index that used to
+ * sit on the homepage. `/services` now redirects to this page.
+ */
+
+const schema = serviceAreas.map((area) =>
+  serviceSchema({
+    name: area.title,
+    description: area.problem,
+    href: `/#${area.id}`,
+    offerings: area.build,
+  }),
+);
+---
+
+<BaseLayout
+  title={`${site.name} — We build digital products that work`}
+  description={site.description}
+  schema={schema}
+>
+  <Hero />
+
+  {/* Anchor for the "Services" nav item and the hero's capability strip. */}
+  <div id="services">
+    {
+      serviceAreas.map((area, index) => (
+        <ServiceBlock area={area} index={index} surface={index % 2 === 0 ? 'warm' : 'paper'} />
+      ))
+    }
+  </div>
+
+  <ClientStrip />
+  <Process />
+  <Technology />
+  <WhyMarkware />
+  <CtaBand />
+</BaseLayout>

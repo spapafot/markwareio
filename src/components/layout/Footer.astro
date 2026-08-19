@@ -1,0 +1,172 @@
+---
+import Logo from '~/components/ui/Logo.astro';
+import Arrow from '~/components/ui/Arrow.astro';
+import { site, footerNav } from '~/data/site';
+import { serviceAreas } from '~/data/services';
+
+const year = new Date().getFullYear();
+
+// Built from the service data so a new capability shows up here automatically.
+const groups = [
+  ...footerNav,
+  {
+    title: 'What we build',
+    items: serviceAreas.map((area) => ({ label: area.title, href: `/#${area.id}` })),
+  },
+];
+---
+
+<footer class="mw-footer" data-surface="ink">
+  <div class="mw-container">
+    <div class="mw-footer__top">
+      <div class="mw-footer__brand">
+        <a href="/" class="mw-footer__logo" aria-label="Markware — home">
+          <Logo label={null} />
+        </a>
+        <p class="mw-footer__line">
+          A digital product and technology studio. We design the product, build the application and
+          run the systems behind it.
+        </p>
+        <a class="mw-footer__email" href={`mailto:${site.email}`}>
+          {site.email}
+          <Arrow angle={-45} />
+        </a>
+      </div>
+
+      <div class="mw-footer__nav">
+        {
+          groups.map((group) => (
+            <nav aria-label={group.title}>
+              <h2 class="mw-label mw-footer__heading">{group.title}</h2>
+              <ul>
+                {group.items.map((item) => (
+                  <li>
+                    <a href={item.href}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))
+        }
+      </div>
+    </div>
+
+    <hr class="mw-rule mw-footer__divider" />
+
+    <div class="mw-footer__bottom">
+      <p class="mw-label mw-footer__copy">© {year} {site.name}</p>
+      <ul class="mw-footer__social">
+        <li><a href={site.social.twitter} rel="me noopener">Twitter</a></li>
+        <li><a href={site.social.facebook} rel="me noopener">Facebook</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .mw-footer {
+    background: var(--surface);
+    color: var(--surface-fg);
+    padding-block: clamp(3.5rem, 2rem + 5vw, 6rem) 2.5rem;
+  }
+
+  .mw-footer__top {
+    display: grid;
+    gap: clamp(2.5rem, 1rem + 5vw, 5rem);
+  }
+
+  .mw-footer__logo {
+    display: inline-flex;
+    font-size: 1.125rem;
+    text-decoration: none;
+  }
+
+  .mw-footer__line {
+    margin-block-start: 1.25rem;
+    max-width: 34ch;
+    color: var(--surface-muted);
+    font-size: var(--text-small);
+  }
+
+  .mw-footer__email {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-amber) 55%, transparent);
+    padding-block-end: 0.2rem;
+    transition: border-color 0.24s var(--ease-out-quart);
+  }
+
+  .mw-footer__email:hover {
+    border-bottom-color: var(--color-amber);
+  }
+
+  .mw-footer__nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .mw-footer__heading {
+    color: var(--surface-muted);
+    margin-block-end: 1.1rem;
+  }
+
+  .mw-footer__nav ul {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .mw-footer__nav a,
+  .mw-footer__social a {
+    font-size: var(--text-small);
+    text-decoration: none;
+    color: color-mix(in oklab, var(--surface-fg) 82%, transparent);
+    transition: color 0.2s var(--ease-out-quart);
+  }
+
+  .mw-footer__nav a:hover,
+  .mw-footer__social a:hover {
+    color: var(--color-amber);
+  }
+
+  .mw-footer__divider {
+    margin-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) 1.75rem;
+  }
+
+  .mw-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .mw-footer__copy {
+    color: var(--surface-muted);
+  }
+
+  .mw-footer__social {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .mw-footer__nav {
+      grid-template-columns: repeat(2, minmax(0, 14rem));
+      justify-content: start;
+      gap: 3.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .mw-footer__top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+    }
+  }
+</style>

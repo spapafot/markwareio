@@ -1,0 +1,348 @@
+---
+import Button from '~/components/ui/Button.astro';
+import { serviceAreas } from '~/data/services';
+
+/**
+ * The markware.gr/v2 hero was a full-screen canvas where coloured circles
+ * expanded outward from a click point, auto-pulsing every four seconds.
+ *
+ * This keeps that behaviour and the exact palette, but rebuilds it as an
+ * engineered grid: a field of dots where an expanding ring reveals a coloured
+ * copy of the field as it passes through. It is pure CSS — no canvas, no
+ * animation library, no per-cell DOM, and nothing to paint on the main thread
+ * beyond a mask position.
+ */
+
+// Derived from the service data rather than repeated here, so a new capability
+// cannot appear on /services and quietly go missing from the hero.
+const capabilities = serviceAreas.map((area) => ({
+  label: area.shortLabel,
+  color: `var(--color-cap-${area.accent})`,
+  href: `/#${area.id}`,
+}));
+
+// Staggered so the field never reads as a single repeating loop.
+const pulses = [
+  { color: 'var(--color-cap-spark)', delay: '0s' },
+  { color: 'var(--color-cap-web)', delay: '2.4s' },
+  { color: 'var(--color-cap-software)', delay: '4.8s' },
+];
+---
+
+<section class="mw-hero" data-surface="paper" aria-labelledby="hero-title">
+  <div class="mw-hero__field" id="mw-hero-field" aria-hidden="true">
+    <div class="mw-hero__lines"></div>
+    <div class="mw-hero__dots"></div>
+    {pulses.map((pulse) => <div class="mw-hero__pulse" style={`--lit:${pulse.color};--delay:${pulse.delay}`} />)}
+  </div>
+
+  <div class="mw-container mw-hero__inner">
+    <p class="mw-label mw-hero__eyebrow">Digital product &amp; technology studio</p>
+
+    <h1 id="hero-title" class="mw-hero__title">
+      We build digital products that <span class="mw-hero__mark">work</span>.
+    </h1>
+
+    <div class="mw-hero__body">
+      <p class="text-lead mw-hero__lead">
+        Websites, cloud applications, AI systems and automation, designed around how your business
+        actually works and built to run in production.
+      </p>
+
+      <div class="mw-hero__actions">
+        <Button href="/contact" size="lg" arrow>Get a quote</Button>
+        <Button href="/#work" size="lg" variant="outline">See our work</Button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mw-hero__strip">
+    <div class="mw-container">
+      <ul>
+        {
+          capabilities.map((capability) => (
+            <li>
+              <a href={capability.href}>
+                <span class="mw-hero__dot" style={`--dot:${capability.color}`} aria-hidden="true" />
+                {capability.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Registered so the ring radius can be interpolated smoothly. Without this
+     the mask would jump between keyframes instead of sweeping. */
+  @property --r {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  .mw-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    /* The sticky header sits in flow above this, so subtract its height —
+       otherwise the capability strip is pushed below the fold. */
+    min-height: min(calc(100svh - 4.5rem), 52rem);
+    padding-block-start: clamp(2rem, 1rem + 4vw, 4.5rem);
+    overflow: clip;
+    background: var(--surface);
+    color: var(--surface-fg);
+  }
+
+  /* --- The field -------------------------------------------------------- */
+
+  .mw-hero__field {
+    --cell: clamp(24px, 2.5vw, 38px);
+    --ox: 76%;
+    --oy: 34%;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* Weighted away from the headline so type always sits on clean paper. */
+    mask-image: radial-gradient(115% 105% at 88% 22%, #000 12%, rgb(0 0 0 / 0.55) 45%, transparent 78%);
+  }
+
+  .mw-hero__lines,
+  .mw-hero__dots,
+  .mw-hero__pulse {
+    position: absolute;
+    inset: -2px;
+  }
+
+  /* Architectural hairlines at four times the dot pitch. */
+  .mw-hero__lines {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--color-ink) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--color-ink) 7%, transparent) 1px, transparent 1px);
+    background-size: calc(var(--cell) * 4) calc(var(--cell) * 4);
+  }
+
+  .mw-hero__dots {
+    background-image: radial-gradient(
+      circle at center,
+      color-mix(in oklab, var(--color-ink) 26%, transparent) 1.6px,
+      transparent 1.7px
+    );
+    background-size: var(--cell) var(--cell);
+  }
+
+  /* A coloured copy of the same field, revealed only inside a travelling ring. */
+  .mw-hero__pulse {
+    background-image: radial-gradient(circle at center, var(--lit) 2.1px, transparent 2.2px);
+    background-size: var(--cell) var(--cell);
+    mask-image: radial-gradient(
+      circle at var(--ox) var(--oy),
+      transparent calc(var(--r) - 7%),
+      #000 var(--r),
+      transparent calc(var(--r) + 7%)
+    );
+    animation: mw-hero-ripple 7.2s var(--ease-out-quart) infinite;
+    animation-delay: var(--delay);
+    will-change: mask-image;
+  }
+
+  @keyframes mw-hero-ripple {
+    0% {
+      --r: 0%;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      --r: 92%;
+      opacity: 0;
+    }
+  }
+
+  /* --- Type ------------------------------------------------------------- */
+
+  .mw-hero__inner {
+    align-self: center;
+    padding-block: clamp(2rem, 1rem + 4vw, 4.5rem);
+  }
+
+  .mw-hero__eyebrow {
+    color: var(--color-muted);
+    margin-block-end: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  }
+
+  .mw-hero__title {
+    font-size: var(--text-mega);
+    line-height: var(--text-mega--line-height);
+    letter-spacing: var(--text-mega--letter-spacing);
+    font-weight: 700;
+    max-width: 15ch;
+  }
+
+  /* The one deliberate flourish: amber underscoring the operative word. */
+  .mw-hero__mark {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .mw-hero__mark::after {
+    content: '';
+    position: absolute;
+    left: -0.02em;
+    right: -0.02em;
+    bottom: 0.07em;
+    height: 0.11em;
+    background: var(--color-amber);
+    z-index: -1;
+    transform-origin: left;
+    animation: mw-hero-underline 0.9s var(--ease-out-expo) 0.35s backwards;
+  }
+
+  @keyframes mw-hero-underline {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .mw-hero__body {
+    display: grid;
+    gap: clamp(1.75rem, 1rem + 2.4vw, 2.75rem);
+    margin-block-start: clamp(1.75rem, 1rem + 2.6vw, 3rem);
+  }
+
+  .mw-hero__lead {
+    color: var(--color-muted);
+    max-width: 46ch;
+  }
+
+  .mw-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* --- Capability strip -------------------------------------------------- */
+
+  .mw-hero__strip {
+    border-top: 1px solid var(--surface-line);
+    background: color-mix(in oklab, var(--color-paper) 78%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .mw-hero__strip ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem clamp(1.25rem, 0.5rem + 2vw, 2.75rem);
+    padding-block: 1.1rem;
+  }
+
+  .mw-hero__strip a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-block: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-muted);
+    transition: color 0.2s var(--ease-out-quart);
+  }
+
+  .mw-hero__strip a:hover {
+    color: var(--color-ink);
+  }
+
+  .mw-hero__dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--dot);
+    /* The pastel palette needs a hairline to stay visible on white. */
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 22%, transparent);
+    transition: transform 0.3s var(--ease-out-expo);
+  }
+
+  .mw-hero__strip a:hover .mw-hero__dot {
+    transform: scale(1.45);
+  }
+
+  @media (min-width: 64rem) {
+    .mw-hero__body {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 3rem;
+    }
+
+    .mw-hero__title {
+      max-width: 18ch;
+    }
+  }
+
+  /* --- Reduced motion ---------------------------------------------------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    .mw-hero__pulse {
+      display: none;
+    }
+
+    .mw-hero__mark::after {
+      animation: none;
+    }
+
+    /* Without the pulse the field would be flat, so lift the static dots. */
+    .mw-hero__dots {
+      background-image: radial-gradient(
+        circle at center,
+        color-mix(in oklab, var(--color-ink) 34%, transparent) 1.7px,
+        transparent 1.8px
+      );
+    }
+  }
+
+  /* Mask animation needs registered custom properties. Where they are not
+     supported the field degrades to the static dot grid. */
+  @supports not (background: paint(x)) {
+    @supports not (mask-image: radial-gradient(circle, #000 0%, transparent 10%)) {
+      .mw-hero__pulse {
+        display: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  // Optional enhancement: the ripple originates wherever the pointer last was,
+  // echoing the click-to-ripple behaviour of the original hero canvas.
+  const field = document.getElementById('mw-hero-field');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (field && !reduced.matches) {
+    let frame = 0;
+
+    const move = (event: PointerEvent) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const box = field.getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const x = ((event.clientX - box.left) / box.width) * 100;
+        const y = ((event.clientY - box.top) / box.height) * 100;
+        field.style.setProperty('--ox', `${x.toFixed(1)}%`);
+        field.style.setProperty('--oy', `${y.toFixed(1)}%`);
+      });
+    };
+
+    field.parentElement?.addEventListener('pointerdown', move);
+    field.parentElement?.addEventListener('pointermove', move, { passive: true });
+  }
+</script>

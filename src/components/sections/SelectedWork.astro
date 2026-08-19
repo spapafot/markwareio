@@ -1,0 +1,211 @@
+---
+import Section from '~/components/layout/Section.astro';
+import WorkCard from '~/components/work/WorkCard.astro';
+import Arrow from '~/components/ui/Arrow.astro';
+import { getFeaturedWork } from '~/lib/work';
+
+/**
+ * The only place the projects appear. Cards link straight to the live product;
+ * there are no case-study pages.
+ *
+ * The slider is a scroll-snap container, so swipe, trackpad and keyboard all
+ * work with no JavaScript at all. The prev/next buttons are an enhancement:
+ * they stay hidden until the script runs, so they are never present but inert.
+ */
+
+const projects = await getFeaturedWork();
+---
+
+<Section id="work" surface="warm" labelledby="work-title" class="sw">
+  <div class="sw" data-slider>
+    <header class="sw__head">
+      <div class="sw__intro">
+        <p class="mw-label sw__eyebrow">Selected work</p>
+        <h2 id="work-title" class="sw__title">Products we designed, built and still run.</h2>
+        <p class="sw__note">
+          These are all our own. We shaped the product, wrote the application and operate the
+          infrastructure underneath it, which is the same span of work we do for clients.
+        </p>
+      </div>
+
+      <div class="sw__nav" hidden data-slider-nav>
+        <button type="button" class="sw__btn" data-slider-prev aria-label="Previous projects">
+          <Arrow angle={180} />
+        </button>
+        <button type="button" class="sw__btn" data-slider-next aria-label="Next projects">
+          <Arrow />
+        </button>
+      </div>
+    </header>
+
+    <ul class="sw__track" data-slider-track>
+      {
+        projects.map((entry, index) => (
+          <li class="sw__slide">
+            <WorkCard entry={entry} eager={index < 2} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+</Section>
+
+<style>
+  .sw__head {
+    display: grid;
+    gap: 1.75rem;
+    margin-block-end: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+  }
+
+  .sw__intro {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 46rem;
+  }
+
+  .sw__eyebrow {
+    color: var(--surface-muted);
+  }
+
+  .sw__title {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+    max-width: 18ch;
+  }
+
+  .sw__note {
+    color: var(--surface-muted);
+    max-width: 54ch;
+  }
+
+  /* --- Controls ----------------------------------------------------------- */
+
+  .sw__nav {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .sw__btn {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border: 1px solid var(--surface-control);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--surface-fg);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out-quart),
+      color 0.2s var(--ease-out-quart),
+      opacity 0.2s var(--ease-out-quart);
+  }
+
+  .sw__btn:hover:not(:disabled) {
+    background: var(--surface-fg);
+    color: var(--surface);
+  }
+
+  .sw__btn:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  /* --- Track -------------------------------------------------------------- */
+
+  .sw__track {
+    --sw-gap: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+    display: flex;
+    gap: var(--sw-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    /* Room for the card hover lift, which would otherwise be clipped. */
+    padding-block: 0.5rem 1.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--surface-fg) 30%, transparent) transparent;
+  }
+
+  .sw__track::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .sw__track::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--surface-fg) 30%, transparent);
+    border-radius: 999px;
+  }
+
+  .sw__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  /* Two at a time once there is room for them. */
+  @media (min-width: 48rem) {
+    .sw__slide {
+      flex: 0 0 calc((100% - var(--sw-gap)) / 2);
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .sw__head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .sw__nav {
+      padding-block-end: 0.35rem;
+    }
+  }
+
+</style>
+
+<script>
+  const slider = document.querySelector<HTMLElement>('[data-slider]');
+  const track = slider?.querySelector<HTMLElement>('[data-slider-track]');
+  const nav = slider?.querySelector<HTMLElement>('[data-slider-nav]');
+  const prev = slider?.querySelector<HTMLButtonElement>('[data-slider-prev]');
+  const next = slider?.querySelector<HTMLButtonElement>('[data-slider-next]');
+
+  if (track && nav && prev && next) {
+    // Only reveal the controls once they can actually do something.
+    nav.hidden = false;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const behavior = (): ScrollBehavior => (reduced.matches ? 'auto' : 'smooth');
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft >= max - 4;
+    };
+
+    // One page is whatever is currently visible, so it advances two cards on
+    // desktop and one on a phone without needing to know either number.
+    const page = (direction: number) =>
+      track.scrollBy({ left: direction * track.clientWidth, behavior: behavior() });
+
+    prev.addEventListener('click', () => page(-1));
+    next.addEventListener('click', () => page(1));
+
+    let frame = 0;
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          update();
+        });
+      },
+      { passive: true },
+    );
+
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+</script>

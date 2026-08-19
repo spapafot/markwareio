@@ -1,0 +1,35 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/layout/PageHeader.astro';
+import Section from '~/components/layout/Section.astro';
+import Button from '~/components/ui/Button.astro';
+
+/**
+ * Where the contact form lands when JavaScript is off. With JavaScript the
+ * form reports success inline and never navigates here.
+ */
+---
+
+<BaseLayout title="Thanks" description="Your enquiry has been sent to Markware." noindex>
+  <PageHeader
+    eyebrow="Enquiry sent"
+    title="Thanks, we have it."
+    lead="We read every enquiry that comes in and will reply to the address you gave us."
+  />
+
+  <Section surface="paper">
+    <div class="ty">
+      <Button href="/#work" variant="outline" arrow>Look at some work</Button>
+      <Button href="/" variant="quiet">Back to the homepage</Button>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .ty {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-block-end: clamp(2rem, 1rem + 4vw, 4rem);
+  }
+</style>

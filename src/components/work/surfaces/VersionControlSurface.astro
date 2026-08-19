@@ -1,0 +1,365 @@
+---
+import SurfaceFrame from './SurfaceFrame.astro';
+
+/**
+ * Rebuilt from the live mission screen: phosphor green on black, the amber
+ * mission column, and the bordered FILES / GIT GRAPH / TERMINAL panels.
+ */
+
+const files = ['index.html', 'styles.css', 'welcome.txt'];
+const objectives = ['You printed where you are standing', "You listed the project's files"];
+
+/** 21 of 74 missions done, as on the live progress bar. */
+const TOTAL_BLOCKS = 18;
+const DONE_BLOCKS = 5;
+---
+
+<SurfaceFrame
+  domain="versioncontrol.gr/challenge/look-around"
+  scheme="dark"
+  label="VersionControl.gr: a green-on-black terminal course screen, with the mission brief on the left and panels for the working directory, the commit graph and a live terminal prompt."
+>
+  <div class="vc">
+    <header class="vc__bar">
+      <span class="vc__brand">VersionControl.gr</span>
+      <span class="vc__blocks" aria-hidden="true">
+        {
+          Array.from({ length: TOTAL_BLOCKS }, (_, i) => (
+            <i class:list={[i < DONE_BLOCKS && 'is-done']} />
+          ))
+        }
+      </span>
+      <span class="vc__count">21/74</span>
+      <span class="vc__chip">CRT</span>
+    </header>
+
+    <div class="vc__body">
+      <section class="vc__panel vc__panel--amber vc__mission">
+        <span class="vc__tag">Mission 01 — The Terminal</span>
+        {/* A paragraph, not a heading: this panel is a picture of an interface,
+            so its text must not enter the page's heading outline. */}
+        <p class="vc__h">You are here</p>
+        <p class="vc__p">
+          Two commands give you your bearings. <b>pwd</b> prints the folder you are standing in.{' '}
+          <b>ls</b> lists what it holds.
+        </p>
+        <div class="vc__box">
+          <span class="vc__box-t">★ Mission</span>
+          <p>Print where you are with <b>pwd</b>, then list the files with <b>ls</b>.</p>
+        </div>
+        <span class="vc__tag vc__tag--dim">Objectives</span>
+        <ul class="vc__obj">
+          {objectives.map((objective) => <li><span>[ ]</span>{objective}</li>)}
+        </ul>
+        <span class="vc__hintbtn">Give me a hint</span>
+      </section>
+
+      <div class="vc__right">
+        <div class="vc__row">
+          <section class="vc__panel vc__files">
+            <span class="vc__tag vc__tag--green">· Files</span>
+            <span class="vc__sub">Working directory</span>
+            <ul class="vc__filelist">
+              {files.map((file) => <li>{file}</li>)}
+            </ul>
+            <span class="vc__sub">Staging area</span>
+            <p class="vc__dim">Empty.</p>
+          </section>
+
+          <section class="vc__panel vc__graph">
+            <span class="vc__tag vc__tag--green">⧉ Git graph</span>
+            <div class="vc__graph-body">
+              <svg viewBox="0 0 90 12" aria-hidden="true">
+                <path d="M12 6H78" stroke="#1f6b3a" stroke-width="1.4"></path>
+                {[12, 45, 78].map((x) => <circle cx={x} cy="6" r="3.4" fill="#1f6b3a" />)}
+              </svg>
+              <p class="vc__nocommit">No commits yet</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="vc__panel vc__panel--bright vc__term">
+          <span class="vc__tag vc__tag--green">▸ Terminal</span>
+          <p><b class="vc__brandline">VersionControl.gr:</b> Before you do anything, run <b>git status</b>.</p>
+          <p class="vc__dim">Type help to see the available commands.</p>
+          <p class="vc__prompt">$ <span class="vc__caret"></span></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</SurfaceFrame>
+
+<style is:global>
+  .vc {
+    --vc-green: #2fe36a;
+    --vc-green-dim: #1f6b3a;
+    --vc-amber: #f0a83d;
+    --vc-ink: #04070500;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: #000;
+    font-family: var(--font-mono);
+    color: var(--vc-green);
+  }
+
+  /* --- Top bar ------------------------------------------------------------ */
+
+  .vc__bar {
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    padding: 1.4cqw 2.4cqw;
+    border-bottom: 1px solid #123;
+    background: #030603;
+  }
+
+  .vc__brand {
+    font-size: 1.7cqw;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .vc__blocks {
+    display: flex;
+    gap: 0.42cqw;
+  }
+
+  .vc__blocks i {
+    width: 1.15cqw;
+    height: 1.15cqw;
+    background: #17301f;
+  }
+
+  .vc__blocks i.is-done {
+    background: var(--vc-green);
+  }
+
+  .vc__count {
+    font-size: 1.45cqw;
+    color: #6f8f7a;
+  }
+
+  .vc__chip {
+    margin-inline-start: auto;
+    padding: 0.4cqw 0.9cqw;
+    border: 1px solid var(--vc-green-dim);
+    font-size: 1.25cqw;
+    letter-spacing: 0.08em;
+  }
+
+  /* --- Layout ------------------------------------------------------------- */
+
+  .vc__body {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+    gap: 1.6cqw;
+    padding: 1.6cqw;
+    min-height: 0;
+  }
+
+  .vc__right {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.6cqw;
+    min-width: 0;
+  }
+
+  .vc__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.6cqw;
+    min-height: 0;
+  }
+
+  /* --- Panels ------------------------------------------------------------- */
+
+  .vc__panel {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1cqw;
+    padding: 2cqw 1.8cqw 1.8cqw;
+    border: 1px solid var(--vc-green-dim);
+    border-radius: 0.5cqw;
+    background: #020402;
+    min-width: 0;
+  }
+
+  .vc__panel--amber {
+    border-color: #6b4a12;
+  }
+
+  .vc__panel--bright {
+    border-color: #2b8b4c;
+    box-shadow: inset 0 0 6cqw rgb(47 227 106 / 0.05);
+  }
+
+  .vc__tag {
+    font-size: 1.25cqw;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vc-amber);
+  }
+
+  .vc__tag--green {
+    color: #4fbf7a;
+  }
+
+  .vc__tag--dim {
+    color: #7d9d87;
+  }
+
+  .vc__h {
+    font-family: var(--font-mono);
+    font-size: 2.2cqw;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--vc-amber);
+  }
+
+  .vc__p,
+  .vc__box p,
+  .vc__term p {
+    font-size: 1.4cqw;
+    line-height: 1.65;
+    color: #bfe9cd;
+  }
+
+  .vc__p b,
+  .vc__box b,
+  .vc__term b {
+    color: var(--vc-amber);
+    font-weight: 400;
+  }
+
+  .vc__brandline {
+    color: #4fbf7a !important;
+  }
+
+  .vc__box {
+    display: grid;
+    gap: 0.7cqw;
+    padding: 1.4cqw;
+    border: 1px solid #6b4a12;
+    border-radius: 0.4cqw;
+    background: #0a0803;
+  }
+
+  .vc__box-t {
+    font-size: 1.2cqw;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vc-amber);
+  }
+
+  .vc__obj {
+    display: grid;
+    gap: 0.6cqw;
+  }
+
+  .vc__obj li {
+    display: flex;
+    gap: 0.9cqw;
+    font-size: 1.3cqw;
+    color: #7fa98c;
+  }
+
+  .vc__obj span {
+    flex: none;
+    white-space: nowrap;
+    color: #7d9d87;
+  }
+
+  .vc__hintbtn {
+    margin-top: 0.4cqw;
+    padding: 1cqw;
+    text-align: center;
+    border: 1px solid #6b4a12;
+    border-radius: 0.4cqw;
+    font-size: 1.3cqw;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--vc-amber);
+  }
+
+  /* --- Files / graph ------------------------------------------------------ */
+
+  .vc__sub {
+    font-size: 1.2cqw;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #4fbf7a;
+  }
+
+  .vc__filelist {
+    display: grid;
+    gap: 0.55cqw;
+  }
+
+  .vc__filelist li {
+    padding: 0.75cqw 1cqw;
+    background: #071009;
+    font-size: 1.35cqw;
+    color: #cfeedb;
+  }
+
+  .vc__dim {
+    font-size: 1.3cqw;
+    color: #7d9d87;
+  }
+
+  .vc__graph-body {
+    display: grid;
+    place-items: center;
+    gap: 1.2cqw;
+    padding-block: 2.5cqw;
+  }
+
+  .vc__graph-body svg {
+    width: 40%;
+    height: auto;
+  }
+
+  .vc__nocommit {
+    font-size: 1.3cqw;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7d9d87;
+  }
+
+  /* --- Terminal ----------------------------------------------------------- */
+
+  .vc__term {
+    gap: 0.5cqw;
+  }
+
+  .vc__prompt {
+    margin-top: 0.6cqw;
+    font-size: 1.5cqw;
+    color: var(--vc-green);
+  }
+
+  .vc__caret {
+    display: inline-block;
+    width: 1cqw;
+    height: 1.9cqw;
+    vertical-align: -0.35cqw;
+    background: var(--vc-green);
+    animation: vc-blink 1.15s steps(2, start) infinite;
+  }
+
+  @keyframes vc-blink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vc__caret {
+      animation: none;
+    }
+  }
+</style>

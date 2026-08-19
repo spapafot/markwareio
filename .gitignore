@@ -1,0 +1,20 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# local env — never commit real keys
+.env
+.env.production
+.env.local
+.dev.vars
+
+# cloudflare
+.wrangler/
+
+# editor / os
+.DS_Store
+Thumbs.db
+*.log

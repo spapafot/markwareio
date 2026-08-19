@@ -1,0 +1,41 @@
+---
+interface Props {
+  id?: string | undefined;
+  surface?: 'paper' | 'warm' | 'ink' | 'amber';
+  /** Remove the default vertical rhythm (for sections that manage their own). */
+  flush?: boolean;
+  /** Render without the centred container, for full-bleed compositions. */
+  bleed?: boolean;
+  class?: string | undefined;
+  labelledby?: string | undefined;
+}
+
+const { id, surface = 'paper', flush = false, bleed = false, class: className, labelledby } =
+  Astro.props;
+---
+
+<section
+  id={id}
+  data-surface={surface}
+  aria-labelledby={labelledby}
+  class:list={['mw-section-root', !flush && 'mw-section', className]}
+>
+  {
+    bleed ? (
+      <slot />
+    ) : (
+      <div class="mw-container">
+        <slot />
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .mw-section-root {
+    background-color: var(--surface);
+    color: var(--surface-fg);
+    /* Keeps adjacent same-colour sections from showing a seam. */
+    position: relative;
+  }
+</style>

@@ -1,0 +1,156 @@
+---
+import ProductSurface from './ProductSurface.astro';
+import Arrow from '~/components/ui/Arrow.astro';
+import { accentVar, displayHost, type WorkEntry } from '~/lib/work';
+
+/**
+ * There are no case-study pages, so the card links straight to the live
+ * product. One link only: the title carries it and stretches over the whole
+ * card, with the host shown underneath as the affordance rather than as a
+ * second link to the same place.
+ */
+interface Props {
+  entry: WorkEntry;
+  eager?: boolean;
+}
+
+const { entry, eager = false } = Astro.props;
+const { title, shortDescription, tags, url, coverImage, surface, accent } = entry.data;
+---
+
+<article class="wc" style={`--accent:${accentVar(accent)}`}>
+  <div class="wc__panel">
+    <ProductSurface
+      variant={surface}
+      image={coverImage}
+      alt={`${title}. ${shortDescription}`}
+      widths={[420, 628, 940, 1256]}
+      loading={eager ? 'eager' : 'lazy'}
+      sizes="(min-width: 48rem) 46vw, 92vw"
+    />
+  </div>
+
+  <div class="wc__body">
+    <h3 class="wc__title">
+      <a class="wc__link" href={url} rel="noopener" target="_blank">{title}</a>
+    </h3>
+    <p class="wc__desc">{shortDescription}</p>
+
+    <div class="wc__foot">
+      {
+        tags.length > 0 && (
+          <ul class="wc__tags">
+            {tags.slice(0, 3).map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+      <span class="wc__live">
+        {displayHost(url)}
+        <Arrow angle={-45} />
+      </span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .wc {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+
+  .wc__panel {
+    transition:
+      transform 0.5s var(--ease-out-expo),
+      box-shadow 0.5s var(--ease-out-expo);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  }
+
+  .wc:hover .wc__panel {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px -22px rgb(0 0 0 / 0.4);
+  }
+
+  .wc__body {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .wc__title {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
+  }
+
+  .wc__link {
+    text-decoration: none;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-repeat: no-repeat;
+    background-position: 0 94%;
+    background-size: 0% 2px;
+    transition: background-size 0.4s var(--ease-out-expo);
+  }
+
+  .wc:hover .wc__link {
+    background-size: 100% 2px;
+  }
+
+  /* Stretched link: the whole card is clickable, but the accessible name stays
+     the project title. */
+  .wc__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .wc__desc {
+    color: var(--surface-muted);
+    max-width: 42ch;
+  }
+
+  .wc__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .wc__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .wc__tags li {
+    padding: 0.28rem 0.62rem;
+    border: 1px solid var(--surface-line);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--surface-muted);
+  }
+
+  .wc__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--surface-muted);
+    transition: color 0.2s var(--ease-out-quart);
+  }
+
+  .wc:hover .wc__live {
+    color: var(--surface-fg);
+  }
+</style>

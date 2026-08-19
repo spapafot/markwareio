@@ -1,0 +1,93 @@
+---
+import Section from '~/components/layout/Section.astro';
+import Button from '~/components/ui/Button.astro';
+import { site } from '~/data/site';
+
+interface Props {
+  title?: string;
+  body?: string;
+  cta?: string;
+}
+
+const {
+  title = 'Have something you want to build?',
+  body = "Whether it's a website, an internal platform, an AI application or something that doesn't fit neatly into a category, tell us about it.",
+  cta = 'Get a quote',
+} = Astro.props;
+---
+
+<Section surface="amber" labelledby="cta-title" class="cb">
+  <div class="cb__inner">
+    <div class="cb__text">
+      <h2 id="cta-title" class="cb__title">{title}</h2>
+      <p class="cb__body">{body}</p>
+    </div>
+
+    <div class="cb__actions">
+      <Button href="/contact" size="lg" arrow>{cta}</Button>
+      {/* This band is an enquiry prompt, so it uses the enquiry address rather
+          than the general one. */}
+      <a class="cb__email" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .cb__inner {
+    display: grid;
+    gap: clamp(2rem, 1rem + 3vw, 3.5rem);
+  }
+
+  .cb__text {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .cb__title {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+    max-width: 16ch;
+  }
+
+  .cb__body {
+    font-size: var(--text-lead);
+    max-width: 52ch;
+    color: color-mix(in oklab, var(--surface-fg) 80%, transparent);
+  }
+
+  .cb__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+  }
+
+  .cb__email {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in oklab, var(--surface-fg) 35%, transparent);
+    padding-block-end: 0.15rem;
+    transition: border-color 0.22s var(--ease-out-quart);
+  }
+
+  .cb__email:hover {
+    border-bottom-color: var(--surface-fg);
+  }
+
+  @media (min-width: 64rem) {
+    .cb__inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 4rem;
+    }
+
+    .cb__actions {
+      justify-content: flex-end;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1.25rem;
+    }
+  }
+</style>

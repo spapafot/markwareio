@@ -1,0 +1,8 @@
+# Cloudflare Workers static-asset redirects. Applied by the host, so they do
+# not take effect under `astro preview`.
+#
+# Everything was folded into the landing page.
+/services   /        301
+/about      /        301
+/work       /#work   301
+/work/*     /#work   301

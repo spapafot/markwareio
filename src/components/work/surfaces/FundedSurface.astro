@@ -1,0 +1,183 @@
+---
+import SurfaceFrame from './SurfaceFrame.astro';
+
+/** Rows reproduce results published on funded.gr. */
+const rows = [
+  { title: 'Προμήθεια εξοπλισμού πληροφορικής', source: 'ΚΗΜΔΗΣ', due: '18/07', value: '€1.240.000' },
+  { title: 'Επενδύσεις σε επιχειρήσεις αγροδιατροφής', source: 'LEADER', due: '24/07', value: '€340.000' },
+  { title: 'Δράση ενίσχυσης μικρομεσαίων επιχειρήσεων', source: 'ΕΣΠΑ', due: '31/07', value: '€5.000.000' },
+  { title: 'Ενίσχυση επιχειρήσεων Περιφέρειας Αττικής', source: 'ΟΠΣΚΕ', due: '05/08', value: '€2.500.000' },
+];
+---
+
+<SurfaceFrame
+  domain="funded.gr"
+  scheme="light"
+  label="Funded: a filtered search across public tender sources listing four live calls with their source, deadline and budget, above a requirement extracted from a tender document and cited back to its page."
+>
+  <div class="fu">
+    <div class="fu__bar">
+      <span class="fu__search">Αναζήτηση…</span>
+      <span class="sf-pill">CPV: 48730000</span>
+      <span class="sf-pill">Ενεργά</span>
+    </div>
+
+    <table class="fu__table">
+      <thead>
+        <tr>
+          <th>Τίτλος</th>
+          <th>Πηγή</th>
+          <th>Προθεσμία</th>
+          <th class="fu__num">Αξία</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <td class="fu__title">{row.title}</td>
+              <td>
+                <span class="fu__src">{row.source}</span>
+              </td>
+              <td class="fu__due">{row.due}</td>
+              <td class="fu__num">{row.value}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <div class="fu__cite">
+      <span class="fu__flag"></span>
+      <p>
+        Απαιτείται πιστοποιητικό <strong>ISO/IEC 27001:2022</strong> κατά την υποβολή
+        <span class="fu__page">σελ. 24</span>
+      </p>
+    </div>
+  </div>
+</SurfaceFrame>
+
+<style is:global>
+  .fu {
+    --sf-accent: #ff8465;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .fu__bar {
+    display: flex;
+    align-items: center;
+    gap: 1.4cqw;
+    padding: 2.4cqw 3cqw;
+    border-bottom: 1px solid var(--sf-line);
+  }
+
+  .fu__search {
+    flex: 1;
+    padding: 1.3cqw 1.8cqw;
+    border: 1px solid var(--sf-line);
+    border-radius: 1cqw;
+    background: var(--sf-raised);
+    font-size: 1.75cqw;
+    color: var(--sf-muted);
+  }
+
+  .fu__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.7cqw;
+    table-layout: fixed;
+  }
+
+  .fu__table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 1.45cqw;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--sf-muted);
+    font-weight: 400;
+    padding: 1.8cqw 3cqw 1.2cqw;
+  }
+
+  .fu__table td {
+    padding: 1.5cqw 3cqw;
+    border-top: 1px solid var(--sf-line);
+    vertical-align: middle;
+  }
+
+  .fu__table th:not(:first-child),
+  .fu__table td:not(:first-child) {
+    padding-inline: 0.8cqw;
+    width: 15%;
+  }
+
+  .fu__table th:last-child,
+  .fu__table td:last-child {
+    padding-inline-end: 3cqw;
+    width: 20%;
+  }
+
+  .fu__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fu__src {
+    display: inline-block;
+    padding: 0.5cqw 1.1cqw;
+    border-radius: 0.6cqw;
+    background: color-mix(in oklab, #ff8465 24%, #fff);
+    font-family: var(--font-mono);
+    font-size: 1.4cqw;
+    line-height: 1.5;
+  }
+
+  .fu__due {
+    font-family: var(--font-mono);
+    color: var(--sf-muted);
+  }
+
+  .fu__num {
+    text-align: right;
+    font-family: var(--font-mono);
+  }
+
+  .fu__cite {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.6cqw;
+    padding: 2.4cqw 3cqw;
+    border-top: 1px solid var(--sf-line);
+    background: var(--sf-raised);
+    font-size: 1.7cqw;
+    line-height: 1.5;
+  }
+
+  .fu__flag {
+    flex: none;
+    margin-top: 0.5cqw;
+    width: 1.6cqw;
+    height: 1.6cqw;
+    border-radius: 0.3cqw;
+    background: #ff8465;
+  }
+
+  .fu__cite strong {
+    font-weight: 600;
+  }
+
+  .fu__page {
+    margin-inline-start: 1cqw;
+    padding: 0.4cqw 1cqw;
+    border: 1px solid var(--sf-line);
+    border-radius: 0.5cqw;
+    background: var(--sf-bg);
+    font-family: var(--font-mono);
+    font-size: 1.4cqw;
+    color: var(--sf-muted);
+    white-space: nowrap;
+  }
+</style>

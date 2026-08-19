@@ -1,0 +1,448 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/layout/PageHeader.astro';
+import Section from '~/components/layout/Section.astro';
+import Button from '~/components/ui/Button.astro';
+import Arrow from '~/components/ui/Arrow.astro';
+import { site } from '~/data/site';
+import { breadcrumbSchema } from '~/lib/seo';
+
+/**
+ * Turnstile only renders when a site key is configured, so the form still works
+ * in development and before the widget is provisioned. The Worker applies the
+ * same rule server-side.
+ */
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
+
+const budgets = [
+  'Not sure yet',
+  'Under €5,000',
+  '€5,000 – €15,000',
+  '€15,000 – €50,000',
+  'Over €50,000',
+];
+
+const schema = [
+  breadcrumbSchema([
+    { name: 'Home', href: '/' },
+    { name: 'Contact', href: '/contact' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description="Tell Markware what you want to build. Websites, custom software, cloud applications, AI systems and automation."
+  schema={schema}
+>
+  <PageHeader
+    eyebrow="Contact"
+    title="Get a quote"
+    lead="Tell us what you are trying to build. A few sentences is enough. We will come back with questions."
+  />
+
+  {/* Flush at the top so this does not stack with the page header's padding. */}
+  <Section surface="paper" flush class="ct">
+    <div class="ct__grid">
+      <form
+        class="ct__form"
+        id="enquiry"
+        method="post"
+        action="/api/contact"
+        novalidate
+        aria-describedby="form-status"
+      >
+        {/* Bot trap. Off-screen, hidden from assistive tech, never tabbable. */}
+        <div class="ct__trap" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name="started" id="started" value="" />
+
+        <div class="ct__field">
+          <label for="name">Name <span class="ct__req" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            required
+            autocomplete="name"
+            aria-describedby="name-error"
+          />
+          <p class="ct__error" id="name-error" data-error-for="name"></p>
+        </div>
+
+        <div class="ct__field">
+          <label for="email">Email <span class="ct__req" aria-hidden="true">*</span></label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            autocomplete="email"
+            inputmode="email"
+            aria-describedby="email-error"
+          />
+          <p class="ct__error" id="email-error" data-error-for="email"></p>
+        </div>
+
+        <div class="ct__field">
+          <label for="company">Company <span class="ct__opt">optional</span></label>
+          <input type="text" id="company" name="company" autocomplete="organization" />
+        </div>
+
+        <div class="ct__field">
+          <label for="project">
+            What do you want to build? <span class="ct__req" aria-hidden="true">*</span>
+          </label>
+          <textarea
+            id="project"
+            name="project"
+            rows="6"
+            required
+            aria-describedby="project-hint project-error"></textarea>
+          <p class="ct__hint" id="project-hint">
+            What it needs to do, roughly when you need it, and anything already in place.
+          </p>
+          <p class="ct__error" id="project-error" data-error-for="project"></p>
+        </div>
+
+        <div class="ct__field">
+          <label for="budget">Budget range <span class="ct__opt">optional</span></label>
+          <select id="budget" name="budget">
+            <option value="">Prefer not to say</option>
+            {budgets.map((budget) => <option value={budget}>{budget}</option>)}
+          </select>
+        </div>
+
+        {
+          turnstileSiteKey && (
+            <div class="ct__field">
+              <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light" />
+            </div>
+          )
+        }
+
+        <div class="ct__submit">
+          <Button type="submit" size="lg" arrow>Send project enquiry</Button>
+          <p class="ct__status" id="form-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <noscript>
+          <p class="ct__hint">
+            JavaScript is off, which is fine. The form submits normally and you will land on a
+            confirmation page.
+          </p>
+        </noscript>
+      </form>
+
+      <aside class="ct__aside">
+        <section class="ct__aside-block">
+          <h2 class="mw-label ct__aside-label">Prefer email?</h2>
+          <a class="ct__email" href={`mailto:${site.contactEmail}`}>
+            {site.contactEmail}
+            <Arrow angle={-45} />
+          </a>
+        </section>
+
+        <section class="ct__aside-block">
+          <h2 class="mw-label ct__aside-label">What we will ask</h2>
+          <ul class="ct__asks">
+            <li>What the thing needs to do, in your own words.</li>
+            <li>Who uses it, and what they do today instead.</li>
+            <li>What already exists that it has to work with.</li>
+            <li>When you need it, and what happens if it slips.</li>
+          </ul>
+        </section>
+
+        <section class="ct__aside-block">
+          <h2 class="mw-label ct__aside-label">Elsewhere</h2>
+          <ul class="ct__social">
+            <li><a href={site.social.twitter} rel="me noopener">Twitter</a></li>
+            <li><a href={site.social.facebook} rel="me noopener">Facebook</a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </Section>
+</BaseLayout>
+
+{turnstileSiteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js" />}
+
+<style>
+  .ct__grid {
+    display: grid;
+    gap: clamp(2.5rem, 1.5rem + 5vw, 5rem);
+    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) var(--spacing-section);
+  }
+
+  /* --- Form --------------------------------------------------------------- */
+
+  .ct__form {
+    display: grid;
+    gap: 1.6rem;
+    max-width: 38rem;
+  }
+
+  .ct__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .ct__field {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ct__field label {
+    font-size: var(--text-small);
+    font-weight: 500;
+  }
+
+  .ct__req {
+    color: var(--surface-muted);
+  }
+
+  .ct__opt {
+    font-weight: 400;
+    color: var(--surface-muted);
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    margin-inline-start: 0.35rem;
+  }
+
+  .ct__field input,
+  .ct__field textarea,
+  .ct__field select {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    background: var(--surface);
+    color: var(--surface-fg);
+    /* 3:1 against the surface, per WCAG 1.4.11 for control boundaries. */
+    border: 1px solid var(--surface-control);
+    border-radius: var(--radius-panel);
+    font-size: var(--text-body);
+    transition: border-color 0.18s var(--ease-out-quart);
+  }
+
+  .ct__field textarea {
+    resize: vertical;
+    min-height: 8rem;
+    line-height: 1.55;
+  }
+
+  .ct__field input:hover,
+  .ct__field textarea:hover,
+  .ct__field select:hover {
+    border-color: color-mix(in oklab, var(--surface-fg) 68%, transparent);
+  }
+
+  .ct__field :is(input, textarea, select):focus-visible {
+    border-color: var(--surface-fg);
+  }
+
+  .ct__field [aria-invalid='true'] {
+    border-color: #c62f2f;
+  }
+
+  .ct__hint {
+    font-size: var(--text-small);
+    color: var(--surface-muted);
+  }
+
+  .ct__error {
+    font-size: var(--text-small);
+    color: #b32424;
+  }
+
+  .ct__error:empty {
+    display: none;
+  }
+
+  .ct__submit {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    margin-block-start: 0.5rem;
+  }
+
+  .ct__status {
+    font-size: var(--text-small);
+  }
+
+  .ct__status:empty {
+    display: none;
+  }
+
+  .ct__status[data-state='error'] {
+    color: #b32424;
+  }
+
+  .ct__status[data-state='ok'] {
+    color: #1c6b3a;
+  }
+
+  /* --- Aside -------------------------------------------------------------- */
+
+  .ct__aside {
+    display: grid;
+    gap: 2.25rem;
+    align-content: start;
+  }
+
+  .ct__aside-block {
+    display: grid;
+    gap: 0.9rem;
+    padding-block-start: 1.25rem;
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .ct__aside-label {
+    color: var(--surface-muted);
+  }
+
+  .ct__email {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-amber);
+    padding-block-end: 0.2rem;
+  }
+
+  .ct__asks {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .ct__asks li {
+    position: relative;
+    padding-inline-start: 1.1rem;
+    font-size: var(--text-small);
+    color: var(--surface-muted);
+  }
+
+  .ct__asks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 5px;
+    height: 5px;
+    background: var(--color-amber);
+  }
+
+  .ct__social {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .ct__social a {
+    font-size: var(--text-small);
+    color: var(--surface-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .ct__grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: 5rem;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById('enquiry') as HTMLFormElement | null;
+
+  if (form) {
+    const status = document.getElementById('form-status') as HTMLElement;
+    const started = document.getElementById('started') as HTMLInputElement;
+    started.value = String(Date.now());
+
+    const rules: Record<string, (value: string) => string | null> = {
+      name: (v) => (v.trim().length >= 2 ? null : 'Please enter your name.'),
+      email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? null : 'Please enter a valid email address.'),
+      project: (v) => (v.trim().length >= 10 ? null : 'Please tell us a little about the project.'),
+    };
+
+    const setError = (field: HTMLInputElement | HTMLTextAreaElement, message: string | null) => {
+      const target = form.querySelector<HTMLElement>(`[data-error-for="${field.name}"]`);
+      if (target) target.textContent = message ?? '';
+      field.setAttribute('aria-invalid', message ? 'true' : 'false');
+    };
+
+    const validate = (): boolean => {
+      let firstInvalid: HTMLElement | null = null;
+
+      for (const [name, rule] of Object.entries(rules)) {
+        const field = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+        if (!field) continue;
+        const message = rule(field.value);
+        setError(field, message);
+        if (message && !firstInvalid) firstInvalid = field;
+      }
+
+      if (firstInvalid) {
+        status.dataset.state = 'error';
+        status.textContent = 'Please check the highlighted fields.';
+        firstInvalid.focus();
+        return false;
+      }
+      return true;
+    };
+
+    // Clear a field's error as soon as it becomes valid again.
+    for (const name of Object.keys(rules)) {
+      const field = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      field?.addEventListener('input', () => {
+        if (field.getAttribute('aria-invalid') === 'true' && !rules[name]!(field.value)) {
+          setError(field, null);
+        }
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
+      if (!validate()) {
+        event.preventDefault();
+        return;
+      }
+
+      event.preventDefault();
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submit) submit.disabled = true;
+      status.dataset.state = '';
+      status.textContent = 'Sending…';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const payload = (await response.json().catch(() => ({}))) as { message?: string };
+
+        if (response.ok) {
+          form.reset();
+          status.dataset.state = 'ok';
+          status.textContent = payload.message ?? 'Thanks, your enquiry is on its way.';
+        } else {
+          status.dataset.state = 'error';
+          status.textContent =
+            payload.message ?? 'Something went wrong. Please email us instead.';
+          if (submit) submit.disabled = false;
+        }
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = 'Could not reach the server. Please email us instead.';
+        if (submit) submit.disabled = false;
+      }
+    });
+  }
+</script>

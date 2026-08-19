@@ -1,0 +1,258 @@
+---
+import SurfaceFrame from './SurfaceFrame.astro';
+import { GREECE_VIEWBOX, GREECE_REGIONS } from '~/data/greece-map';
+
+/**
+ * Rebuilt from the live quiz screen: the real regions of Greece on the dark
+ * navy field, with the answer panel on the right. Region outlines come from
+ * the GeoJSON GeoMix itself ships, simplified at build time.
+ */
+
+/** The question in play, matching the state shown on the live site. */
+const CORRECT = 'Ανατολική Μακεδονία & Θράκη';
+const CHOSEN = 'Θεσσαλία';
+
+const fillFor = (name: string) =>
+  name === CORRECT ? 'gm-region--right' : name === CHOSEN ? 'gm-region--wrong' : 'gm-region';
+---
+
+<SurfaceFrame
+  domain="geomix.gr/quiz"
+  scheme="dark"
+  label="GeoMix: the regions of Greece drawn on a dark map, with one region marked correct in green and the chosen region in red, beside a panel showing the question and the answer."
+>
+  <div class="gm">
+    <div class="gm__map">
+      <svg viewBox={GREECE_VIEWBOX} preserveAspectRatio="xMidYMid meet">
+        {GREECE_REGIONS.map((region) => <path class={fillFor(region.name)} d={region.d} />)}
+      </svg>
+    </div>
+
+    <aside class="gm__panel">
+      <div class="gm__head">
+        <span class="gm__flag">GR</span>
+        <span class="gm__name">GeoMix — Ελλάδα</span>
+        <span class="gm__score">0 / 13</span>
+      </div>
+
+      <div class="gm__tabs">
+        <span class="gm__tab is-on">Κουίζ</span>
+        <span class="gm__tab">Εξερεύνηση</span>
+      </div>
+
+      <div class="gm__bar"><i></i></div>
+
+      <p class="gm__step">Ερώτηση 1 από 13</p>
+      <p class="gm__q">Κάνε κλικ στην Ανατολική Μακεδονία και Θράκη</p>
+      <p class="gm__hint">Κάνε κλικ στον χάρτη</p>
+
+      <div class="gm__result">
+        <p class="gm__verdict"><span class="gm__x">✕</span> Λάθος!</p>
+        <dl class="gm__answers">
+          <div><dt>Απάντησες:</dt><dd class="is-wrong">{CHOSEN}</dd></div>
+          <div><dt>Σωστή απάντηση:</dt><dd class="is-right">{CORRECT}</dd></div>
+        </dl>
+        <span class="gm__next">Επόμενη →</span>
+      </div>
+    </aside>
+  </div>
+</SurfaceFrame>
+
+<style is:global>
+  .gm {
+    --gm-navy: #0b1128;
+    --gm-blue: #2f52ab;
+    --gm-blue-line: #8fb0ee;
+    --gm-right: #22a95a;
+    --gm-wrong: #d93b47;
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38%;
+    background: var(--gm-navy);
+    /* Faint graticule, as on the live page. */
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 6cqw 6cqw;
+  }
+
+  .gm__map {
+    display: grid;
+    place-items: center;
+    padding: 2.5cqw 1cqw;
+    min-width: 0;
+  }
+
+  .gm__map svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gm-region,
+  .gm-region--right,
+  .gm-region--wrong {
+    stroke: var(--gm-blue-line);
+    stroke-width: 0.7;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .gm-region {
+    fill: var(--gm-blue);
+  }
+
+  .gm-region--right {
+    fill: var(--gm-right);
+  }
+
+  .gm-region--wrong {
+    fill: var(--gm-wrong);
+  }
+
+  /* --- Answer panel ------------------------------------------------------ */
+
+  .gm__panel {
+    display: grid;
+    align-content: start;
+    gap: 1.6cqw;
+    padding: 3cqw 3cqw 3cqw 0;
+    color: #e8ecf8;
+  }
+
+  .gm__head {
+    display: flex;
+    align-items: center;
+    gap: 1.2cqw;
+    font-size: 1.85cqw;
+  }
+
+  .gm__flag {
+    font-family: var(--font-mono);
+    font-size: 1.4cqw;
+    color: #8fa3cf;
+  }
+
+  .gm__name {
+    font-weight: 600;
+  }
+
+  .gm__score {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: 1.55cqw;
+    color: #8fa3cf;
+  }
+
+  .gm__tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1cqw;
+  }
+
+  .gm__tab {
+    padding: 1.1cqw 0;
+    text-align: center;
+    border-radius: 1cqw;
+    font-size: 1.6cqw;
+    background: #182247;
+    color: #b9c6e6;
+  }
+
+  .gm__tab.is-on {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .gm__bar {
+    height: 0.75cqw;
+    border-radius: 999px;
+    background: #182247;
+    overflow: hidden;
+  }
+
+  .gm__bar i {
+    display: block;
+    width: 22%;
+    height: 100%;
+    background: #3b82f6;
+  }
+
+  .gm__step {
+    font-family: var(--font-mono);
+    font-size: 1.35cqw;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8fa3cf;
+  }
+
+  .gm__q {
+    font-size: 2.05cqw;
+    font-weight: 700;
+    line-height: 1.28;
+  }
+
+  .gm__hint {
+    font-size: 1.5cqw;
+    color: #8fa3cf;
+  }
+
+  .gm__result {
+    display: grid;
+    gap: 1.3cqw;
+    margin-top: 0.6cqw;
+    padding: 2cqw;
+    border: 1px solid #6b2530;
+    border-radius: 1.2cqw;
+    background: #2a1220;
+  }
+
+  .gm__verdict {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    font-size: 1.9cqw;
+    font-weight: 700;
+  }
+
+  .gm__x {
+    color: var(--gm-wrong);
+  }
+
+  .gm__answers {
+    display: grid;
+    gap: 0.6cqw;
+    margin: 0;
+    font-size: 1.4cqw;
+  }
+
+  .gm__answers > div {
+    display: flex;
+    gap: 1cqw;
+  }
+
+  .gm__answers dt {
+    color: #b98a92;
+    flex: none;
+  }
+
+  .gm__answers dd {
+    margin: 0;
+  }
+
+  .gm__answers .is-wrong {
+    color: #f0808c;
+  }
+
+  .gm__answers .is-right {
+    color: #5fd08a;
+  }
+
+  .gm__next {
+    padding: 1.2cqw;
+    text-align: center;
+    border-radius: 1cqw;
+    background: #7f1d2b;
+    color: #ffe6ea;
+    font-size: 1.6cqw;
+  }
+</style>

@@ -1,0 +1,128 @@
+---
+import { Picture } from 'astro:assets';
+import VersionControlSurface from './surfaces/VersionControlSurface.astro';
+import PlugAndPlaySurface from './surfaces/PlugAndPlaySurface.astro';
+import GeoMixSurface from './surfaces/GeoMixSurface.astro';
+import FundedSurface from './surfaces/FundedSurface.astro';
+import FireSurface from './surfaces/FireSurface.astro';
+
+/**
+ * Renders a project's visual.
+ *
+ * A real image always wins. When there isn't one, a coded interface panel is
+ * drawn instead — built from UI verified on the live product, so it stays sharp
+ * at any resolution and costs no image bytes. Dropping a screenshot into the
+ * content entry swaps the panel out with no other change.
+ */
+interface Props {
+  variant?: 'versioncontrol' | 'plugandplay' | 'geomix' | 'funded' | 'fire' | undefined;
+  image?: ImageMetadata | undefined;
+  alt?: string | undefined;
+  sizes?: string;
+  /** Candidate widths for the srcset. Defaults cover the widest slot at 2x. */
+  widths?: number[];
+  loading?: 'lazy' | 'eager';
+  /** Set on the case-study hero, which is that page's LCP element. */
+  priority?: boolean;
+  class?: string | undefined;
+}
+
+/**
+ * The widest image slot on the site is the case-study hero: a 90rem container
+ * less its 3.5rem gutters, so 1328 CSS px. 2656 is that at 2x, which is the
+ * largest candidate worth generating.
+ */
+const DEFAULT_WIDTHS = [480, 768, 1024, 1440, 1920, 2656];
+
+/**
+ * AVIF for browsers that take it, WebP for everything else. There is no PNG
+ * fallback on purpose: a 2656px lossless screenshot would run to several
+ * megabytes and no browser still in use needs it.
+ */
+const FORMATS = ['avif'] as const;
+
+const {
+  variant,
+  image,
+  alt = '',
+  sizes = '(min-width: 64rem) 52vw, 92vw',
+  widths = DEFAULT_WIDTHS,
+  loading = 'lazy',
+  priority = false,
+  class: className,
+} = Astro.props;
+
+const surfaces = {
+  versioncontrol: VersionControlSurface,
+  plugandplay: PlugAndPlaySurface,
+  geomix: GeoMixSurface,
+  funded: FundedSurface,
+  fire: FireSurface,
+} as const;
+
+const Surface = variant ? surfaces[variant] : undefined;
+---
+
+{
+  image ? (
+    <Picture
+      src={image}
+      alt={alt}
+      sizes={sizes}
+      widths={widths}
+      formats={[...FORMATS]}
+      fallbackFormat="webp"
+      pictureAttributes={{ class: 'mw-surface-picture' }}
+      loading={priority ? 'eager' : loading}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      class:list={['mw-surface-image', className]}
+    />
+  ) : Surface ? (
+    <Surface class={className} />
+  ) : (
+    /* No image and no coded panel: hold the slot at the right ratio. It is
+       hidden from assistive technology rather than given role="img", because
+       there is no picture here to describe. */
+    <div class:list={['mw-surface-blank', className]} aria-hidden="true" />
+  )
+}
+
+<style is:global>
+  /* <picture> is inline by default, which would leave a descender gap under
+     the panel and break the width: 100% sizing. */
+  .mw-surface-picture {
+    display: block;
+  }
+
+  .mw-surface-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--surface-line);
+  }
+
+  /* Reserved slot, awaiting a screenshot. Takes its colour from whichever
+     surface it sits on, so it reads as an intentional empty frame instead of a
+     white rectangle punched into a dark section. Same 16:11 as the coded
+     panels, so the card keeps its height when the real image lands. */
+  .mw-surface-blank {
+    aspect-ratio: 16 / 11;
+    border: 1px solid var(--surface-line);
+    border-radius: var(--radius-panel);
+    background-color: var(--surface-raised);
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--surface-fg) 8%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--surface-fg) 8%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 32px 32px;
+  }
+</style>

@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "markware-io",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-18",
+  "account_id": "6259fbaea472fcb4afffc8e073a931f8",
+  "workers_dev": true,
+  "preview_urls": true,
+
+  "routes": [
+    { "pattern": "markware.io", "custom_domain": true },
+    { "pattern": "www.markware.io", "custom_domain": true }
+  ],
+
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only the contact endpoint needs the Worker. Everything else is static.
+    "run_worker_first": ["/api/*"]
+  },
+
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+
+  // Email sending is not onboarded yet. The contact Worker falls back to
+  // "please email us directly". When you are ready:
+  //   npx wrangler email sending enable markware.io
+  //   "send_email": [{ "name": "EMAIL" }]
+
+  "vars": {
+    "CONTACT_TO": "contact@markware.io",
+    "CONTACT_FROM": "website@markware.io"
+  }
+
+  // Optional encrypted secret (skip until Turnstile is provisioned):
+  //   npx wrangler secret put TURNSTILE_SECRET_KEY
+  //
+  // Build-time variable so Astro can inline the widget:
+  //   PUBLIC_TURNSTILE_SITE_KEY
+}

@@ -1,0 +1,232 @@
+---
+import { clients } from '~/data/clients';
+---
+
+<section id="work" class="cs" data-surface="ink" aria-labelledby="trusted-by-title">
+  <div class="mw-container cs__inner">
+    <header class="cs__head">
+      <p class="mw-label cs__label">Trusted by</p>
+      <h2 id="trusted-by-title" class="cs__title">Teams that count on technology to deliver.</h2>
+      <p class="cs__note">
+        We work closely with ambitious companies to design, build and support the digital products
+        behind their business.
+      </p>
+    </header>
+
+    <ul class="cs__list" aria-label="Clients">
+      {
+        clients.map((client) => (
+          <li class:list={['cs__item', client.invert && 'cs__item--invert']}>
+            {client.wordmark ? (
+              <span
+                class:list={[
+                  'cs__brand',
+                  client.wordmarkStyle && `cs__brand--${client.wordmarkStyle}`,
+                ]}
+                role="img"
+                aria-label={client.name}
+              >
+                <img
+                  class="cs__mark"
+                  src={client.logo}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  aria-hidden="true"
+                />
+                <span
+                  class:list={[
+                    'cs__wordmark',
+                    client.wordmarkStyle && `cs__wordmark--${client.wordmarkStyle}`,
+                  ]}
+                  aria-hidden="true"
+                >
+                  {client.wordmark}
+                </span>
+              </span>
+            ) : (
+              <img src={client.logo} alt={client.name} loading="lazy" decoding="async" />
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cs {
+    background: var(--surface);
+    color: var(--surface-fg);
+  }
+
+  .cs__inner {
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 6rem);
+    padding-block: var(--spacing-section);
+  }
+
+  .cs__head {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 49rem;
+  }
+
+  .cs__label {
+    color: var(--surface-muted);
+  }
+
+  .cs__title {
+    max-width: 17ch;
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+  }
+
+  .cs__note {
+    max-width: 58ch;
+    color: var(--surface-muted);
+  }
+
+  .cs__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--surface-line);
+  }
+
+  .cs__item {
+    min-width: 0;
+    min-height: clamp(6.5rem, 5.5rem + 4vw, 9rem);
+    display: grid;
+    place-items: center;
+    padding: clamp(1.25rem, 0.75rem + 1.8vw, 2.25rem) clamp(0.75rem, 0.4rem + 1vw, 1.5rem);
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .cs__item:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--surface-line);
+  }
+
+  .cs__item:nth-child(-n + 3) {
+    border-top: 0;
+  }
+
+  .cs__item img {
+    width: auto;
+    height: auto;
+    max-width: min(100%, 9.5rem);
+    max-height: 3.75rem;
+    object-fit: contain;
+    opacity: 0.76;
+    filter: grayscale(1);
+    transition:
+      opacity 0.25s var(--ease-out-quart),
+      filter 0.25s var(--ease-out-quart),
+      transform 0.4s var(--ease-out-expo);
+  }
+
+  .cs__item:hover img {
+    opacity: 1;
+    filter: grayscale(0);
+    transform: translateY(-2px);
+  }
+
+  .cs__item--invert img,
+  .cs__item--invert:hover img {
+    filter: grayscale(1) brightness(0) invert(1);
+  }
+
+  .cs__brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    max-width: 100%;
+    opacity: 0.76;
+    transition:
+      opacity 0.25s var(--ease-out-quart),
+      transform 0.4s var(--ease-out-expo);
+  }
+
+  .cs__item:hover .cs__brand {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+
+  .cs__brand .cs__mark,
+  .cs__brand:hover .cs__mark {
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    filter: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .cs__brand--product .cs__mark,
+  .cs__brand--product:hover .cs__mark {
+    filter: grayscale(1) brightness(0) invert(1);
+  }
+
+  .cs__wordmark {
+    white-space: nowrap;
+    color: var(--surface-fg);
+  }
+
+  .cs__wordmark--terminal {
+    font-family: var(--font-mono);
+    font-size: clamp(0.68rem, 0.6rem + 0.25vw, 0.82rem);
+    letter-spacing: -0.035em;
+  }
+
+  .cs__wordmark--product {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  @media (min-width: 48rem) {
+    .cs__list {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .cs__item:not(:nth-child(3n + 1)) {
+      border-left: 0;
+    }
+
+    .cs__item:not(:nth-child(5n + 1)) {
+      border-left: 1px solid var(--surface-line);
+    }
+
+    .cs__item {
+      border-top: 1px solid var(--surface-line);
+    }
+
+    .cs__item:nth-child(-n + 5) {
+      border-top: 0;
+    }
+  }
+
+  @media (min-width: 78rem) {
+    .cs__list {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .cs__item {
+      border-top: 1px solid var(--surface-line);
+    }
+
+    .cs__item:not(:nth-child(5n + 1)) {
+      border-left: 0;
+    }
+
+    .cs__item:not(:nth-child(7n + 1)) {
+      border-left: 1px solid var(--surface-line);
+    }
+
+    .cs__item:nth-child(-n + 7) {
+      border-top: 0;
+    }
+  }
+</style>

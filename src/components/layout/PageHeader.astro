@@ -1,0 +1,52 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string | undefined;
+  surface?: 'paper' | 'warm' | 'ink';
+}
+
+const { eyebrow, title, lead, surface = 'paper' } = Astro.props;
+---
+
+<header class="ph" data-surface={surface}>
+  <div class="mw-container ph__inner">
+    <p class="mw-label ph__eyebrow">{eyebrow}</p>
+    <h1 class="ph__title">{title}</h1>
+    {lead && <p class="ph__lead">{lead}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .ph {
+    background: var(--surface);
+    color: var(--surface-fg);
+    /* Clears the sticky header, then sets the page's opening rhythm.
+       The bottom is deliberately tight: the section that follows is usually on
+       the same surface, so the two paddings stack into dead space otherwise. */
+    padding-block: clamp(5.5rem, 4rem + 5vw, 9rem) clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  }
+
+  .ph__inner {
+    display: grid;
+    gap: 1.35rem;
+  }
+
+  .ph__eyebrow {
+    color: var(--surface-muted);
+  }
+
+  .ph__title {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+    max-width: 17ch;
+  }
+
+  .ph__lead {
+    font-size: var(--text-lead);
+    color: var(--surface-muted);
+    max-width: 54ch;
+  }
+</style>
