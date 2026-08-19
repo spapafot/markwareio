@@ -1,6 +1,6 @@
 /**
- * Client marks carried over from the previous Markware site. The source files
- * vary in proportion, so the strip gives each one a consistent visual frame.
+ * Client and product marks shown in the Trusted by strip. The source files vary
+ * in proportion, so the strip gives each one a consistent visual frame.
  */
 type Client = {
   name: string;

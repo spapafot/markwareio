@@ -22,8 +22,7 @@ export type ServiceArea = {
   technologies: readonly string[];
   /**
    * Slugs of shipped projects that evidence this area. Kept as curation, but
-   * not currently rendered: the per-block "we have shipped this" line was
-   * removed because the work slider on the same page already shows them.
+   * not currently rendered now that the homepage uses the Trusted by strip.
    */
   evidence?: readonly string[];
 };

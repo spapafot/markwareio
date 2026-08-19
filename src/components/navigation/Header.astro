@@ -1,10 +1,6 @@
 ---
 import Logo from '~/components/ui/Logo.astro';
 import Button from '~/components/ui/Button.astro';
-import { primaryNav } from '~/data/site';
-
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="mw-header" data-motion="scroll-state" data-surface="paper">
@@ -13,47 +9,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       <Logo label={null} />
     </a>
 
-    <nav class="mw-header__nav" aria-label="Primary">
-      <ul>
-        {
-          primaryNav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-
     <div class="mw-header__cta">
       <Button href="/contact" size="md" arrow>Get a quote</Button>
     </div>
-
-    {/* Disclosure-based mobile menu: fully functional with JavaScript disabled. */}
-    <details class="mw-menu" id="mw-menu">
-      <summary aria-label="Open menu">
-        <span class="mw-menu__bars" aria-hidden="true"><i></i><i></i></span>
-        <span class="mw-menu__word">Menu</span>
-      </summary>
-      <div class="mw-menu__panel">
-        <nav aria-label="Primary, mobile">
-          <ul>
-            {
-              primaryNav.map((item) => (
-                <li>
-                  <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-        <Button href="/contact" size="lg" arrow class="w-full">Get a quote</Button>
-      </div>
-    </details>
   </div>
 </header>
 
@@ -67,8 +25,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     border-bottom: 1px solid transparent;
   }
 
-  /* Scroll-progress driven: transparent over the hero, solid once you move.
-     No JavaScript, no scroll listener. */
+  /* Scroll-progress driven: transparent over the hero, solid once you move. */
   @supports (animation-timeline: scroll()) {
     .mw-header {
       animation: mw-header-solid linear both;
@@ -103,9 +60,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .mw-header__brand {
     display: inline-flex;
     align-items: center;
+    margin-inline-end: auto;
     font-size: 1.0625rem;
     text-decoration: none;
-    margin-inline-end: auto;
   }
 
   .mw-header__brand :global(.mw-mark) {
@@ -115,178 +72,4 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .mw-header__brand:hover :global(.mw-mark) {
     transform: rotate(-24deg);
   }
-
-  /* --- Desktop nav ------------------------------------------------------- */
-
-  .mw-header__nav {
-    display: none;
-  }
-
-  .mw-header__nav ul {
-    display: flex;
-    align-items: center;
-    gap: clamp(1.25rem, 0.5rem + 1.6vw, 2.25rem);
-  }
-
-  .mw-header__nav a {
-    position: relative;
-    display: inline-block;
-    padding-block: 0.5rem;
-    font-size: 0.9375rem;
-    text-decoration: none;
-    color: color-mix(in oklab, var(--surface-fg) 74%, transparent);
-    transition: color 0.2s var(--ease-out-quart);
-  }
-
-  .mw-header__nav a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.15rem;
-    height: 2px;
-    background: var(--color-amber);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.32s var(--ease-out-expo);
-  }
-
-  .mw-header__nav a:hover,
-  .mw-header__nav a[aria-current='page'] {
-    color: var(--surface-fg);
-  }
-
-  .mw-header__nav a:hover::after,
-  .mw-header__nav a[aria-current='page']::after {
-    transform: scaleX(1);
-  }
-
-  .mw-header__cta {
-    display: none;
-  }
-
-  /* --- Mobile disclosure -------------------------------------------------- */
-
-  .mw-menu summary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    height: 2.5rem;
-    padding-inline: 0.85rem;
-    border: 1px solid var(--surface-control);
-    border-radius: var(--radius-panel);
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-  }
-
-  .mw-menu summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .mw-menu__word {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--text-micro--letter-spacing);
-    text-transform: uppercase;
-  }
-
-  .mw-menu__bars {
-    display: grid;
-    gap: 4px;
-    width: 14px;
-  }
-
-  .mw-menu__bars i {
-    display: block;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform 0.3s var(--ease-out-expo);
-  }
-
-  .mw-menu[open] .mw-menu__bars i:first-child {
-    transform: translateY(2.75px) rotate(45deg);
-  }
-
-  .mw-menu[open] .mw-menu__bars i:last-child {
-    transform: translateY(-2.75px) rotate(-45deg);
-  }
-
-  .mw-menu__panel {
-    position: fixed;
-    inset: 4.5rem 0 auto;
-    max-height: calc(100dvh - 4.5rem);
-    overflow-y: auto;
-    padding: var(--spacing-gutter);
-    padding-block-end: 2.5rem;
-    display: grid;
-    gap: 1.5rem;
-    background: var(--color-paper);
-    border-top: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
-    border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
-  }
-
-  .mw-menu__panel ul {
-    display: grid;
-  }
-
-  .mw-menu__panel a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-block: 0.9rem;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.5rem;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
-  }
-
-  .mw-menu__panel a[aria-current='page'] {
-    color: var(--color-ink);
-  }
-
-  .mw-menu__panel a[aria-current='page']::after {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-amber);
-  }
-
-  @media (min-width: 60rem) {
-    .mw-header__nav,
-    .mw-header__cta {
-      display: block;
-    }
-
-    .mw-menu {
-      display: none;
-    }
-  }
 </style>
-
-<script>
-  // Progressive enhancement only — the <details> menu already works without this.
-  const menu = document.getElementById('mw-menu') as HTMLDetailsElement | null;
-  if (menu) {
-    const close = () => menu.removeAttribute('open');
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && menu.open) {
-        close();
-        menu.querySelector('summary')?.focus();
-      }
-    });
-
-    // Close when a link is followed or when the viewport grows to the desktop nav.
-    menu.addEventListener('click', (event) => {
-      if ((event.target as HTMLElement).closest('a')) close();
-    });
-
-    window.matchMedia('(min-width: 60rem)').addEventListener('change', (event) => {
-      if (event.matches) close();
-    });
-  }
-</script>

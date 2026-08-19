@@ -3,11 +3,11 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import PageHeader from '~/components/layout/PageHeader.astro';
 import Section from '~/components/layout/Section.astro';
 import Button from '~/components/ui/Button.astro';
-import { primaryNav } from '~/data/site';
 
-// Contact is not in the header nav (the amber button covers it), but someone
-// who has landed here still needs the way to it.
-const destinations = [...primaryNav, { label: 'Get a quote', href: '/contact' }];
+const destinations = [
+  { label: 'Homepage', href: '/' },
+  { label: 'Get a quote', href: '/contact' },
+];
 ---
 
 <BaseLayout title="Page not found" description="That page does not exist." noindex>

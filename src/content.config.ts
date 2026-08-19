@@ -15,7 +15,8 @@ export const ACCENTS = [
 ] as const;
 
 /**
- * Projects shown in the work slider on the landing page.
+ * Legacy project-card content retained for possible future reuse. The current
+ * homepage does not import or render this collection.
  *
  * Trimmed to what a card actually renders. There are no case-study pages, so
  * the long-form fields (challenge, solution, capabilities, services, per-project
@@ -26,7 +27,7 @@ const work = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      /** The live product. Cards link straight to it. */
+      /** The live product URL used by the retained card component. */
       url: z.url(),
       /** One line, under the title. */
       shortDescription: z.string().max(120),

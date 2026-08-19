@@ -37,16 +37,6 @@ export type NavItem = {
 };
 
 /**
- * Contact is deliberately absent: the amber "Get a quote" button in the header
- * already points there, and a text link beside it was the same destination
- * twice.
- */
-export const primaryNav: readonly NavItem[] = [
-  { label: 'Services', href: '/#services' },
-  { label: 'Trusted by', href: '/#work' },
-];
-
-/**
  * Only the studio links live here. The footer's "What we build" column is
  * derived from `serviceAreas` in Footer.astro, so it cannot fall out of step
  * with the services page.
@@ -55,8 +45,6 @@ export const footerNav: readonly { title: string; items: readonly NavItem[] }[] 
   {
     title: 'Studio',
     items: [
-      { label: 'Services', href: '/#services' },
-      { label: 'Trusted by', href: '/#work' },
       { label: 'Get a quote', href: '/contact' },
     ],
   },
