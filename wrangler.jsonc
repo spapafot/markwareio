@@ -41,7 +41,8 @@
     "CONTACT_FROM": "website@markware.io"
   }
 
-  // Optional encrypted secret (skip until Turnstile is provisioned):
+  // Required encrypted secret. The contact form rejects every submission
+  // without it:
   //   npx wrangler secret put TURNSTILE_SECRET_KEY
   //
   // Build-time variable so Astro can inline the widget:

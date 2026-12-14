@@ -5,7 +5,7 @@
  *   1. Honeypot field must be empty.
  *   2. The form must have been on screen for at least a couple of seconds.
  *   3. Fields must be present and within sane lengths.
- *   4. Turnstile token must verify, when a secret is configured.
+ *   4. Turnstile token must verify. A missing secret rejects every submission.
  *
  * Responds with JSON when the client asks for it (the enhanced form does), and
  * with a redirect otherwise, so the form still works with JavaScript disabled.
@@ -129,21 +129,31 @@ async function onPost(request: Request, env: Env): Promise<Response> {
     return respond(request, 400, 'That submission could not be read.', '/contact?error=1');
   }
 
-  // 4. Turnstile, when configured.
-  if (env.TURNSTILE_SECRET_KEY) {
-    const passed = await verifyTurnstile(
-      env.TURNSTILE_SECRET_KEY,
-      field('cf-turnstile-response') || undefined,
-      request.headers.get('cf-connecting-ip'),
+  // 4. Turnstile. Fails closed: a missing secret is a misconfiguration, and
+  // skipping the check would leave the endpoint open to anyone who posts to it
+  // directly, whether the page shows the widget or not.
+  if (!env.TURNSTILE_SECRET_KEY) {
+    console.error('Contact form is not configured: TURNSTILE_SECRET_KEY is required.');
+    return respond(
+      request,
+      500,
+      'The form is not available right now. Please email us directly.',
+      '/contact?error=1',
     );
-    if (!passed) {
-      return respond(
-        request,
-        400,
-        'The anti-spam check did not pass. Please reload and try again.',
-        '/contact?error=1',
-      );
-    }
+  }
+
+  const passed = await verifyTurnstile(
+    env.TURNSTILE_SECRET_KEY,
+    field('cf-turnstile-response') || undefined,
+    request.headers.get('cf-connecting-ip'),
+  );
+  if (!passed) {
+    return respond(
+      request,
+      400,
+      'The anti-spam check did not pass. Please reload and try again.',
+      '/contact?error=1',
+    );
   }
 
   const to = env.CONTACT_TO;

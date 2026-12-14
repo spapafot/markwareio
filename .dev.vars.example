@@ -1,3 +1,4 @@
-# Optional. Used only by wrangler types / local `wrangler dev`.
+# Required. Used by wrangler types and local `wrangler dev`; the test secret
+# 1x0000000000000000000000000000000AA always passes.
 # Production: npx wrangler secret put TURNSTILE_SECRET_KEY
 TURNSTILE_SECRET_KEY=

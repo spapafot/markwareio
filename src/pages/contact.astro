@@ -8,9 +8,8 @@ import { site } from '~/data/site';
 import { breadcrumbSchema } from '~/lib/seo';
 
 /**
- * Turnstile only renders when a site key is configured, so the form still works
- * in development and before the widget is provisioned. The Worker applies the
- * same rule server-side.
+ * The Worker rejects any submission without a valid Turnstile token, so the
+ * site key must be set for every build. Locally, Cloudflare's test keys work.
  */
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
 
@@ -130,8 +129,8 @@ const schema = [
 
         <noscript>
           <p class="ct__hint">
-            JavaScript is off, which is fine. The form submits normally and you will land on a
-            confirmation page.
+            JavaScript is off. The form's spam check needs it, so please email us at{' '}
+            <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> instead.
           </p>
         </noscript>
       </form>

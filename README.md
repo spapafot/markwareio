@@ -144,10 +144,11 @@ checks:
 - a honeypot field;
 - minimum completion time;
 - field lengths and email shape;
-- the Turnstile token when `TURNSTILE_SECRET_KEY` is available.
+- the Turnstile token. This check fails closed: without `TURNSTILE_SECRET_KEY`
+  the Worker rejects every submission instead of skipping it.
 
-With JavaScript enabled, the form validates inline and submits with `fetch`.
-Without JavaScript, it posts normally and redirects to `/thank-you`.
+The form validates inline and submits with `fetch`. Turnstile needs JavaScript,
+so visitors without it are pointed to the contact email.
 
 Email sending is not onboarded yet. Until an `EMAIL` binding exists, the Worker
 returns a clear error and directs visitors to `contact@markware.io` rather than
@@ -189,9 +190,13 @@ npm exec -- wrangler secret put TURNSTILE_SECRET_KEY
 npm exec -- wrangler secret list
 ```
 
-`secret list` returns names and binding types, never secret values. The current
-contact handler skips Turnstile when the Worker secret is absent, so production
-bot protection is incomplete until that binding exists.
+`secret list` returns names and binding types, never secret values. The contact
+handler rejects every submission while the Worker secret is absent, so set it
+before deploying.
+
+For local development without the real keys, use Cloudflare's test pair, which
+always passes: site key `1x00000000000000000000AA` and secret
+`1x0000000000000000000000000000000AA`.
 
 ## Deploying to Cloudflare Workers
 
